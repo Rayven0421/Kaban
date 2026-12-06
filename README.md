@@ -82,8 +82,8 @@ Created during implementation (task P1-T01): `docs/PROGRESS.md` (evidence log) a
 
 | Phase | Name | Scope | Status |
 |---|---|---|---|
-| 1 | Foundation and design system | MVP | Not started |
-| 2 | Navigation and adaptive UI | MVP | Not started |
+| 1 | Foundation and design system | MVP | Completed |
+| 2 | Navigation and adaptive UI | MVP | Completed |
 | 3 | Domain, Room and repositories | MVP | Not started |
 | 4 | Transactions, categories, onboarding | MVP | Not started |
 | 5 | Dashboard | MVP | Not started |
