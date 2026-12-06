@@ -16,3 +16,4 @@ This document records completed tasks, verification command output, build result
 | 2026-03-09 | P1-T08 | P1-T08: Base components | `./gradlew assembleDebug` | PASS (Buttons, Cards, States, AmountText implemented with light/dark previews) | None. |
 | 2026-03-09 | P1-T09 | P1-T09: BudgetMeter | `./gradlew test assembleDebug` | PASS (MeterStateTest passed; BudgetMeter and meterStateFor implemented) | None. |
 | 2026-03-09 | P1-T10 | P1-T10: verifyRules Gradle task | `./gradlew verifyRules test assembleDebug` | PASS (verifyRules registered and passing with 0 architecture rule violations; hooked into check task) | None. |
+| 2026-03-09 | P2-T01 | P2-T01: Layout rules and KabanLayout | `./gradlew verifyRules test lint assembleDebug` | PASS (35 unit tests passed including LayoutRulesTest; verifyRules, lint, and assembleDebug succeeded) | None. |
