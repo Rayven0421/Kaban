@@ -1,0 +1,11 @@
+# PROGRESS.md — Kaban Development Progress Log
+
+This document records completed tasks, verification command output, build results, and deviations.
+
+## Task Log
+
+| Date | Task | Commit | Commands run | Result | Deviations |
+|---|---|---|---|---|---|
+| 2026-03-09 | P1-T01 | Initial | `./gradlew assembleDebug` | PASS (Kotlin 2.2.10, AGP 9.5.3, Gradle 9.6.0) | Package updated from default assumption `com.kaban.app` to owner-selected package `com.aetherbyte.kaban` across documentation. |
+| 2026-03-09 | P1-T02 | P1-T02: Gradle configuration and dependencies | `./gradlew assembleDebug`, `./gradlew assembleRelease` | PASS (AGP 9.5.3, Kotlin 2.2.10, KSP 2.1.10-1.0.30, Hilt 2.61, Room 2.6.1, Compose BOM 2026.02.01, Nav 2.8.8, Paging 3.3.6, DataStore 1.1.3, Serialization 1.8.0, Coroutines 1.10.1, Turbine 1.2.0, JUnit 4.13.2) | Configured repository lookup in `settings.gradle.kts` for KSP plugin resolution; set `android.disallowKotlinSourceSets=false` in `gradle.properties` for KSP integration with AGP 9 built-in Kotlin. |
+| 2026-03-09 | P1-T03 | P1-T03: Application shell, manifest, splash theme | `./gradlew assembleDebug test` | PASS (Hilt application compiled, splash theme configured, activity shell with edge-to-edge and centred app name) | None. |
