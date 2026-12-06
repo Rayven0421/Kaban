@@ -17,3 +17,4 @@ This document records completed tasks, verification command output, build result
 | 2026-03-09 | P1-T09 | P1-T09: BudgetMeter | `./gradlew test assembleDebug` | PASS (MeterStateTest passed; BudgetMeter and meterStateFor implemented) | None. |
 | 2026-03-09 | P1-T10 | P1-T10: verifyRules Gradle task | `./gradlew verifyRules test assembleDebug` | PASS (verifyRules registered and passing with 0 architecture rule violations; hooked into check task) | None. |
 | 2026-03-09 | P2-T01 | P2-T01: Layout rules and KabanLayout | `./gradlew verifyRules test lint assembleDebug` | PASS (35 unit tests passed including LayoutRulesTest; verifyRules, lint, and assembleDebug succeeded) | None. |
+| 2026-03-09 | P2-T02 | P2-T02: Routes and top-level destinations | `./gradlew verifyRules test lint assembleDebug` | PASS (37 unit tests passed including TopLevelDestinationTest; Route, TopLevelDestination, CategoryKind implemented) | None. |
