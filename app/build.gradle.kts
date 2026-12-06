@@ -147,3 +147,137 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.room.testing)
 }
+
+tasks.register("verifyRules") {
+    notCompatibleWithConfigurationCache("verifyRules scans project files at execution time")
+    doLast {
+        val srcMainDir = project.layout.projectDirectory.dir("src/main").asFile
+        val appSrcDir = project.layout.projectDirectory.dir("src").asFile
+        val violations = mutableListOf<String>()
+
+        fun scanFiles(dir: File, predicate: (File) -> Boolean, checkLine: (File, Int, String) -> String?) {
+            if (!dir.exists()) return
+            dir.walkTopDown().filter { it.isFile && predicate(it) }.forEach { file ->
+                file.readLines().forEachIndexed { index, line ->
+                    val lineNum = index + 1
+                    checkLine(file, lineNum, line)?.let { violation ->
+                        violations.add("VR-$violation ${file.absolutePath}:$lineNum: $line")
+                    }
+                }
+            }
+        }
+
+        // VR-1: app/src/** -> fallbackToDestructiveMigration
+        scanFiles(appSrcDir, { true }) { _, _, line ->
+            if (line.contains("fallbackToDestructiveMigration")) "1" else null
+        }
+
+        // VR-2: src/main -> GlobalScope
+        scanFiles(srcMainDir, { true }) { _, _, line ->
+            if (line.contains("GlobalScope")) "2" else null
+        }
+
+        // VR-3: src/main -> LiveData
+        scanFiles(srcMainDir, { true }) { _, _, line ->
+            if (line.contains("LiveData")) "3" else null
+        }
+
+        // VR-4: src/main -> empty catch block: catch(...) { }
+        val catchRegex = Regex("""catch\s*\([^)]*\)\s*\{\s*\}""")
+        scanFiles(srcMainDir, { true }) { _, _, line ->
+            if (catchRegex.containsMatchIn(line)) "4" else null
+        }
+
+        // VR-5: src/main/**/domain/** -> import android. or androidx. (except androidx.paging.)
+        scanFiles(srcMainDir, { it.absolutePath.replace('\\', '/').contains("/domain/") }) { _, _, line ->
+            val trimmed = line.trim()
+            if (trimmed.startsWith("import android.") || (trimmed.startsWith("import androidx.") && !trimmed.startsWith("import androidx.paging."))) "5" else null
+        }
+
+        // VR-6: src/main outside /data/ and /di/ -> import androidx.room
+        scanFiles(srcMainDir, { file ->
+            val path = file.absolutePath.replace('\\', '/')
+            !path.contains("/data/") && !path.contains("/di/")
+        }) { _, _, line ->
+            val trimmed = line.trim()
+            if (trimmed.startsWith("import androidx.room")) "6" else null
+        }
+
+        // VR-7: src/main except Color.kt, Categories.kt, DefaultCategories.kt -> color hex literals 0x[0-9A-Fa-f]{6,8}
+        val hexRegex = Regex("""0x[0-9A-Fa-f]{6,8}""")
+        scanFiles(srcMainDir, { file ->
+            val name = file.name
+            name != "Color.kt" && name != "Categories.kt" && name != "DefaultCategories.kt"
+        }) { _, _, line ->
+            if (hexRegex.containsMatchIn(line)) "7" else null
+        }
+
+        // VR-8: domain and data -> Minor...: Double or Float
+        val moneyFloatRegex = Regex("""Minor[A-Za-z]*\s*:\s*(Double|Float)""")
+        scanFiles(srcMainDir, { file ->
+            val path = file.absolutePath.replace('\\', '/')
+            path.contains("/domain/") || path.contains("/data/")
+        }) { _, _, line ->
+            if (moneyFloatRegex.containsMatchIn(line)) "8" else null
+        }
+
+        // VR-9: domain and data -> LocalDate.now(), System.currentTimeMillis, Instant.now(), LocalDateTime.now() without clock
+        scanFiles(srcMainDir, { file ->
+            val path = file.absolutePath.replace('\\', '/')
+            path.contains("/domain/") || path.contains("/data/")
+        }) { _, _, line ->
+            if (line.contains("LocalDate.now()") || line.contains("System.currentTimeMillis") || line.contains("Instant.now()") || line.contains("LocalDateTime.now()")) "9" else null
+        }
+
+        // VR-10: feature and core/designsystem (except *Previews.kt) -> hard-coded UI text Text("...", text="..."
+        val hardcodedTextRegex = Regex("""(Text\(\s*"|text\s*=\s*"|contentDescription\s*=\s*"[^"]+")""")
+        scanFiles(srcMainDir, { file ->
+            val path = file.absolutePath.replace('\\', '/')
+            val name = file.name
+            (path.contains("/feature/") || path.contains("/core/designsystem/")) && !name.endsWith("Previews.kt")
+        }) { _, _, line ->
+            if (hardcodedTextRegex.containsMatchIn(line)) "10" else null
+        }
+
+        // VR-11: src/main -> java.net., okhttp, retrofit, firebase, HttpURLConnection
+        scanFiles(srcMainDir, { true }) { _, _, line ->
+            if (line.contains("java.net.") || line.contains("okhttp") || line.contains("retrofit") || line.contains("firebase", ignoreCase = true) || line.contains("HttpURLConnection")) "11" else null
+        }
+
+        // VR-12: feature -> raw breakpoints widthDp, maxWidth, screenWidthDp <, >, <=, >= numbers
+        val breakpointRegex = Regex("""(screenWidthDp|(widthDp|maxWidth)\s*[<>]=?\s*[0-9])""")
+        scanFiles(srcMainDir, { file ->
+            file.absolutePath.replace('\\', '/').contains("/feature/")
+        }) { _, _, line ->
+            if (breakpointRegex.containsMatchIn(line)) "12" else null
+        }
+
+        // VR-13: AndroidManifest.xml -> android.permission.INTERNET
+        val manifestFile = File(srcMainDir, "AndroidManifest.xml")
+        if (manifestFile.exists()) {
+            manifestFile.readLines().forEachIndexed { index, line ->
+                if (line.contains("android.permission.INTERNET")) {
+                    violations.add("VR-13 ${manifestFile.absolutePath}:${index + 1}: $line")
+                }
+            }
+        }
+
+        // VR-14: src/main -> @Suppress or @file:Suppress with word unused
+        val suppressRegex = Regex("""@Suppress\(.*unused.*\)""")
+        val fileSuppressRegex = Regex("""@file:Suppress\(.*unused.*\)""")
+        scanFiles(srcMainDir, { true }) { _, _, line ->
+            if (suppressRegex.containsMatchIn(line) || fileSuppressRegex.containsMatchIn(line)) "14" else null
+        }
+
+        if (violations.isNotEmpty()) {
+            val msg = "\n--- RULE VIOLATIONS DETECTED ---\n" + violations.joinToString("\n")
+            throw GradleException(msg)
+        } else {
+            println("verifyRules: All architecture rules passed successfully.")
+        }
+    }
+}
+
+tasks.named("check") {
+    dependsOn("verifyRules")
+}
