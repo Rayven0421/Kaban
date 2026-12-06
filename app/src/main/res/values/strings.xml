@@ -1,3 +1,49 @@
 <resources>
     <string name="app_name">Kaban</string>
+
+    <!-- Validation errors -->
+    <string name="validation_amount_required">Enter an amount.</string>
+    <string name="validation_amount_invalid_format">Use numbers only, for example 150.50.</string>
+    <string name="validation_amount_not_positive">Amount must be greater than zero.</string>
+    <string name="validation_amount_too_many_decimals">Too many decimal places.</string>
+    <string name="validation_amount_too_large">Amount is too large.</string>
+    <string name="validation_date_required">Choose a date.</string>
+    <string name="validation_date_in_future">Date can’t be in the future.</string>
+    <string name="validation_description_too_long">Description is too long.</string>
+    <string name="validation_note_too_long">Note is too long.</string>
+    <string name="validation_category_required">Choose a category.</string>
+    <string name="validation_category_kind_mismatch">This category doesn’t match the transaction type.</string>
+    <string name="validation_category_not_allowed">Savings entries don’t use a category.</string>
+    <string name="validation_goal_required">Choose a savings goal.</string>
+    <string name="validation_goal_not_allowed">Only savings entries use a goal.</string>
+    <string name="validation_name_required">Enter a name.</string>
+    <string name="validation_name_too_long">Name is too long.</string>
+    <string name="validation_name_duplicate">That name is already used.</string>
+    <string name="validation_target_date_not_future">Target date must be after today.</string>
+    <string name="validation_period_required">Choose a start and end date.</string>
+    <string name="validation_period_invalid">End date must not be before the start date.</string>
+
+    <!-- App errors -->
+    <string name="error_storage">Couldn’t save your data. Please try again.</string>
+    <string name="error_unknown">Something went wrong. Please try again.</string>
+    <string name="error_not_found">That item no longer exists.</string>
+    <string name="error_insufficient_saved">Not enough saved in this goal.</string>
+    <string name="error_category_in_use">This category is still in use.</string>
+    <string name="error_category_protected">This category can’t be changed.</string>
+    <string name="error_last_active_category">Keep at least one active category.</string>
+    <string name="error_budget_overlap">A budget already covers this period.</string>
+    <string name="error_backup_invalid">This file is not a valid Kaban backup.</string>
+    <string name="error_backup_unsupported_version">This backup was made by a newer version of Kaban.</string>
+
+    <!-- Actions -->
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_close">Close</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_back">Back</string>
+    <string name="action_add">Add</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_confirm">Confirm</string>
 </resources>
