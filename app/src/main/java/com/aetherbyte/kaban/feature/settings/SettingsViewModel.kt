@@ -1,0 +1,52 @@
+package com.aetherbyte.kaban.feature.settings
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.aetherbyte.kaban.R
+import com.aetherbyte.kaban.core.common.AppResult
+import com.aetherbyte.kaban.core.common.SnackbarController
+import com.aetherbyte.kaban.core.common.SnackbarMessage
+import com.aetherbyte.kaban.core.common.UiText
+import com.aetherbyte.kaban.domain.model.ThemeMode
+import com.aetherbyte.kaban.domain.money.SupportedCurrencies
+import com.aetherbyte.kaban.domain.repository.PreferencesRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class SettingsViewModel @Inject constructor(
+    private val preferencesRepository: PreferencesRepository,
+    private val snackbarController: SnackbarController
+) : ViewModel() {
+
+    val uiState: StateFlow<SettingsUiState> = preferencesRepository.preferences
+        .map { prefs ->
+            val currency = SupportedCurrencies.byCode(prefs.currencyCode)
+            SettingsUiState(
+                themeMode = prefs.themeMode,
+                currencyCode = currency.code,
+                currencySymbol = currency.symbol
+            )
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = SettingsUiState()
+        )
+
+    fun onThemeSelected(mode: ThemeMode) {
+        viewModelScope.launch {
+            val result = preferencesRepository.setThemeMode(mode)
+            if (result is AppResult.Failure) {
+                snackbarController.show(
+                    SnackbarMessage(text = UiText.Resource(R.string.error_storage))
+                )
+            }
+        }
+    }
+}

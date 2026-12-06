@@ -2,14 +2,21 @@ package com.aetherbyte.kaban.navigation
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.DialogProperties
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import com.aetherbyte.kaban.core.designsystem.components.EditorContainer
+import com.aetherbyte.kaban.feature.more.MoreScreen
+import com.aetherbyte.kaban.feature.settings.AboutScreen
+import com.aetherbyte.kaban.feature.settings.SettingsScreen
+import com.aetherbyte.kaban.feature.settings.SettingsViewModel
 
 @Composable
 fun KabanNavHost(
@@ -37,7 +44,13 @@ fun KabanNavHost(
             PlaceholderScreen("Goal Detail", onBack = { navController.popBackStack() })
         }
         composable<Route.More> {
-            PlaceholderScreen("More")
+            MoreScreen(
+                onNavigateToCategories = { navController.navigate(Route.Categories) },
+                onNavigateToReports = { navController.navigate(Route.Reports) },
+                onNavigateToBackupRestore = { navController.navigate(Route.BackupRestore) },
+                onNavigateToSettings = { navController.navigate(Route.Settings) },
+                onNavigateToAbout = { navController.navigate(Route.About) }
+            )
         }
         composable<Route.Reports> {
             PlaceholderScreen("Reports", onBack = { navController.popBackStack() })
@@ -49,10 +62,16 @@ fun KabanNavHost(
             PlaceholderScreen("Backup & Restore", onBack = { navController.popBackStack() })
         }
         composable<Route.Settings> {
-            PlaceholderScreen("Settings", onBack = { navController.popBackStack() })
+            val viewModel: SettingsViewModel = hiltViewModel()
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            SettingsScreen(
+                uiState = uiState,
+                onThemeSelected = viewModel::onThemeSelected,
+                onBack = { navController.popBackStack() }
+            )
         }
         composable<Route.About> {
-            PlaceholderScreen("About", onBack = { navController.popBackStack() })
+            AboutScreen(onBack = { navController.popBackStack() })
         }
 
         dialog<Route.TransactionEditor>(
