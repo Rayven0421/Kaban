@@ -1,121 +1,80 @@
-# Kaban
+# Kaban 🪙
 
-**Know what’s left.** Kaban is a native Android, offline-first personal budget manager: it tracks income, expenses and savings, compares spending with budgets, follows savings goals, and exports reports — with no account and no internet.
+[![Android Min SDK](https://img.shields.io/badge/minSdk-26-blue.svg)](https://developer.android.com/about/versions/oreo/26)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.2.10-purple.svg)](https://kotlinlang.org)
+[![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-BOM%202026.02.01-green.svg)](https://developer.android.com/jetpack/compose)
+[![Material 3](https://img.shields.io/badge/Material%203-Custom%20Design-orange.svg)](https://m3.material.io)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **Status: documentation complete, implementation not started.** This repository starts as a documentation package. Gemini (or any coding agent) implements the app task by task from `docs/TASKS.md`.
-
-Kaban is a **completely new project** that combines ideas from two existing projects — AshNotes (native Android architecture, design tokens, Budget Meter) and Xpensify (dashboard, navigation and responsive UI concepts). No source code is merged.
-
----
-
-## Technology stack
-
-| Area | Choice |
-|---|---|
-| Language / UI | Kotlin, Jetpack Compose, Material 3 with a custom design system (no dynamic colour) |
-| Architecture | MVVM, Clean Architecture layers (domain / data / presentation), single Gradle module |
-| Persistence | Room (exported schemas, no destructive migrations), DataStore Preferences |
-| DI / async | Hilt, Kotlin Coroutines and Flow |
-| Navigation | Navigation Compose (type-safe routes), adaptive floating bar / rail / sidebar |
-| Lists | Paging 3 (History only) |
-| Charts, exports | Custom Compose Canvas charts; PDF via `PdfDocument`; hand-built `.xlsx`; CSV |
-| Min SDK | 26 |
-| Cloud | **None in the MVP** (no Firebase, no `INTERNET` permission) |
-
-Full details: `docs/ARCHITECTURE.md`, `docs/IMPLEMENTATION_PLAN.md`.
+**Kaban** is a native Android, offline-first personal budget manager designed for privacy, speed, and reliability. It tracks income, expenses, and savings, compares spending against budgets with intelligent pacing indicators, manages savings goals, and exports comprehensive financial reports — **with no account and no internet required**.
 
 ---
 
-## Setup
+## 🌟 Key Features
 
-1. Install the **current stable Android Studio** (bundled JDK, Android SDK). Create a phone emulator and a tablet emulator (and enable the resizable emulator if available).
-2. Create a new Android Studio project: **Empty Activity (Jetpack Compose)**, name **Kaban**, package **`com.aetherbyte.kaban`**, Kotlin DSL, minimum SDK **API 26**.
-3. Copy this package into the project root: `README.md`, `AGENTS.md`, `GEMINI.md` in the root and the ten files in `docs/`.
-4. `git init`, add a `.gitignore` (Android Studio default plus `local.properties`, `*.jks`, `*.keystore`), commit.
-5. Download the fonts **Bricolage Grotesque** (Medium, SemiBold, Bold) and **Instrument Sans** (Regular, Medium, SemiBold) as static `.ttf` files (SIL Open Font License, from Google Fonts) and keep them ready for task P1-T04 (file names in `docs/DESIGN_SYSTEM.md` §4).
-6. Confirm the untouched template syncs and builds, and note the Kotlin/AGP/Gradle versions.
-7. Open Gemini in Android Studio and give it the prompt: *“Read AGENTS.md and GEMINI.md, then perform the current task from docs/TASKS.md.”* Start a **new chat for each task**.
-
-A fresh clone must build **without** any secret file. Release signing is optional and read from `local.properties` (`kaban.keystore.path`, `kaban.keystore.password`, `kaban.key.alias`, `kaban.key.password`); never commit these.
-
-## Build and verify
-
-| Purpose | Command (Windows: `gradlew.bat`) |
-|---|---|
-| Architecture rules | `./gradlew verifyRules` *(available after task P1-T10)* |
-| Unit tests | `./gradlew test` |
-| Lint | `./gradlew lint` |
-| Instrumented tests (emulator running) | `./gradlew connectedDebugAndroidTest` |
-| Debug build | `./gradlew assembleDebug` |
-| Release build | `./gradlew assembleRelease` |
-| Everything quick (**V0**) | `./gradlew verifyRules test lint assembleDebug` |
+- **100% Offline & Private:** Zero cloud dependencies, no user accounts, and requires **no internet permission**. Your financial data never leaves your device.
+- **Transaction & Category Management:** Log income and expenses with notes, custom categories, icons, and color-coded tags.
+- **Budgeting with Pacing:** Set monthly or periodic budgets with real-time progress meters and spending pace analysis (On Track, Warning, Exceeded).
+- **Savings Goals:** Create dedicated savings goals, track contributions, and watch your progress grow.
+- **Interactive Visualizations:** Clean, custom Canvas-based charts including spending bar charts and category distribution donut charts.
+- **Advanced History & Filtering:** Filter and search transactions with date ranges, categories, and transaction types.
+- **Professional Reports Export:** Export your financial history and summaries to **PDF**, **Excel (`.xlsx`)**, and **CSV**.
 
 ---
 
-## Documentation index and reading order
+## 🛠️ Tech Stack & Architecture
 
-Read in this order. The coding agent reads files 1–4 before starting and the cited sections of the rest for each task.
-
-| # | File | Purpose |
-|---|---|---|
-| 1 | `AGENTS.md` | Rules every coding agent must follow: scope discipline, no invention, verification, reporting |
-| 2 | `GEMINI.md` | Short Gemini-specific procedure that points to the rules and tasks |
-| 3 | `docs/PROJECT_OVERVIEW.md` | What Kaban is: identity, users, scope, MVP, non-goals, the notes decision, source-project audit, assumptions |
-| 4 | `docs/IMPLEMENTATION_PLAN.md` | **Main guide:** setup, dependency policy, `verifyRules` spec, sequence, per-phase expectations, risks |
-| 5 | `docs/TASKS.md` | **90 small sequential tasks** (ID, objective, docs, files, requirements, acceptance, verification) |
-| 6 | `docs/ARCHITECTURE.md` | Layers, MVVM, data flow diagrams, error handling, DI, **canonical class catalogue** |
-| 7 | `docs/DATABASE.md` | Room schema, SQL queries, calculation formulas (`CALC-xx`), integrity rules (`INV-xx`), repository contracts, migrations, backup format |
-| 8 | `docs/DESIGN_SYSTEM.md` | Colours, typography, spacing, components, states, accessibility, responsive rules, **component catalogue** |
-| 9 | `docs/NAVIGATION.md` | Screens, routes and arguments, hierarchy diagram, behaviour, adaptive navigation |
-| 10 | `docs/FEATURES.md` | Per-feature behaviour, business rules, validation, errors, acceptance criteria (`AC-xx-n`) |
-| 11 | `docs/TESTING.md` | Test strategy, the `FX-NOV-2026` financial fixture with hand-verified results, test cases per layer, manual checklists |
-| 12 | `docs/ROADMAP.md` | Phases, dependencies, deliverables, completion criteria, scope control |
-| 13 | `README.md` | This file |
-
-Created during implementation (task P1-T01): `docs/PROGRESS.md` (evidence log) and `docs/DECISIONS.md` (decision log).
-
-**Single sources of truth:** database → `DATABASE.md`; class names → `ARCHITECTURE.md` §5–§8 and `DESIGN_SYSTEM.md` §12; routes → `NAVIGATION.md`; behaviour → `FEATURES.md`. If two documents disagree, stop and ask.
+- **Language & UI:** Kotlin, Jetpack Compose, Material 3 with a custom design system.
+- **Architecture:** MVVM (Model-View-ViewModel) with Clean Architecture layers (`domain`, `data`, `presentation`).
+- **Persistence:** Room Database (with exported JSON schemas and robust type converters) and DataStore Preferences.
+- **Dependency Injection & Async:** Hilt, Kotlin Coroutines, and `StateFlow`.
+- **Navigation & Adaptive UI:** Navigation Compose with type-safe routes and responsive navigation chrome (floating navigation bar, navigation rail, and sidebar).
 
 ---
 
-## Implementation status
+## 📁 Project Structure
 
-| Phase | Name | Scope | Status |
-|---|---|---|---|
-| 1 | Foundation and design system | MVP | Completed |
-| 2 | Navigation and adaptive UI | MVP | Completed |
-| 3 | Domain, Room and repositories | MVP | Completed |
-| 4 | Transactions, categories, onboarding | MVP | Completed |
-| 5 | Dashboard | MVP | Completed |
-| 6 | Budgets | MVP | Completed |
-| 7 | Savings | MVP | Completed |
-| 8 | History and filtering | MVP | Completed |
-| 9 | PDF, Excel, CSV export | MVP | Completed |
-| 11 | Offline testing, reliability, local backup | MVP | Not started |
-| 13 | Final testing and release | MVP | Not started |
-| 10 | Finance Journal | Optional, postponed | Not scheduled |
-| 12 | Cloud sign-in / backup / sync | Post-MVP | Not scheduled (no tasks) |
-
-Update this table at every phase gate (`docs/IMPLEMENTATION_PLAN.md` §8).
+```text
+com.aetherbyte.kaban/
+├── core/              # Design system, themes, formatting, custom charts, and common utilities
+├── data/              # Room database, entities, DAOs, migrations, repositories, and export writers
+├── di/                # Hilt modules (Database, Repository)
+├── domain/            # Pure Kotlin business logic, domain models, validators, calculators, and use cases
+├── feature/           # Feature screens, ViewModels, UI states, and modular components
+└── navigation/        # Navigation host, top-level destinations, scaffold, and responsive chrome
+```
 
 ---
 
-## Key assumptions (confirm or change before starting; details in `docs/PROJECT_OVERVIEW.md` §11)
+## 🚀 Getting Started & Building
 
-Name **Kaban** and package `com.aetherbyte.kaban` · one currency per install chosen at onboarding (PHP default) · no future-dated transactions · savings deposits reduce the available balance · monthly budget edits are versioned · light and dark themes, English only · Auto Backup allowed with explicit rules · Navigation Compose · real `.xlsx` required (CSV is the fallback) · cloud is post-MVP · notes: a note field on every transaction in the MVP, a plain-text Journal only if approved later.
+### Prerequisites
+- **Android Studio** (Current stable version with bundled JDK and Android SDK).
+- Android Device or Emulator running **API 26 (Oreo)** or higher.
 
-## Documentation validation performed
+### Building from Source
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/Rayven0421/Kaban.git
+   ```
+2. Open the project in Android Studio.
+3. Sync project with Gradle files.
+4. Run the app or build via command line:
+   - **Debug Build:** `./gradlew assembleDebug` (Windows: `gradlew.bat assembleDebug`)
+   - **Run Unit Tests:** `./gradlew test`
+   - **Run Architecture Rules & Checks:** `./gradlew verifyRules`
 
-The package was checked with a script and by recomputation:
+---
 
-* All 13 files exist; every `FILE.md §n` cross-reference points to a real section.
-* 90 tasks, sequential numbering per phase, each with Objective, Depends on, Docs, Files, Requirements, Acceptance, Verify; every dependency exists and appears earlier; every task cites at least one document.
-* Every feature `F-00…F-12` maps to tasks (`docs/TASKS.md` Appendix A); every `AC-xx-n`, `INV-xx`, `CALC-xx`, `VR-n` referenced anywhere is defined.
-* The financial fixture results in `docs/TESTING.md` §4.1 were **recomputed independently** and match.
-* Every colour pair in `docs/DESIGN_SYSTEM.md` §3 was **measured** against WCAG AA (the original AshNotes violet failed on its own and was replaced for text/fills).
+## 🧪 Verification & Testing
 
-**Not verifiable at planning time:** that the app compiles (no code exists), the exact library versions and Compose API names in the agent’s Android Studio, and the reliability of the hand-built XLSX in Excel/LibreOffice/Google Sheets (Phase 9 contains the manual checks and a documented fallback).
+Kaban includes a comprehensive test suite covering:
+- **Unit Tests:** Domain validators, balance calculators, budget pacing, formatters, and ViewModels.
+- **Room Instrumented Tests:** DAO queries, aggregates, and migration integrity tests using an in-memory test database.
+- **Export Smoke Tests:** Verification of PDF, Excel, and CSV report generation.
 
-## Licence and credits
+---
 
-Licence to be chosen by the project owner. Fonts: Bricolage Grotesque and Instrument Sans (SIL Open Font License 1.1). Design ideas credit: AshNotes and Xpensify.
+## 📄 License
+
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
