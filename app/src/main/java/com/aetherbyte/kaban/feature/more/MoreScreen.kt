@@ -1,7 +1,6 @@
 package com.aetherbyte.kaban.feature.more
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -31,7 +29,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.aetherbyte.kaban.R
+import com.aetherbyte.kaban.core.designsystem.adaptive.rememberKabanLayout
 import com.aetherbyte.kaban.core.designsystem.components.KabanTopBar
+import com.aetherbyte.kaban.navigation.ContentContainer
+import com.aetherbyte.kaban.navigation.LocalChromeBottomPadding
 
 @Composable
 fun MoreScreen(
@@ -42,20 +43,17 @@ fun MoreScreen(
     onNavigateToAbout: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val layout = rememberKabanLayout()
+    val bottomPadding = LocalChromeBottomPadding.current
+
     Column(modifier = modifier.fillMaxSize()) {
         KabanTopBar(title = stringResource(R.string.more_title))
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            contentAlignment = Alignment.TopCenter
-        ) {
+        ContentContainer(layout = layout) {
             Column(
                 modifier = Modifier
-                    .widthIn(max = 560.dp)
-                    .fillMaxWidth()
+                    .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(vertical = 16.dp)
+                    .padding(top = 12.dp, bottom = bottomPadding)
             ) {
                 MoreRow(
                     icon = Icons.Default.Category,

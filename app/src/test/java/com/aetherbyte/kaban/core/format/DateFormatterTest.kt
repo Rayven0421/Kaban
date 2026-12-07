@@ -27,4 +27,11 @@ class DateFormatterTest {
         val result = DateFormatter.formatFull(date)
         assertEquals("5 Nov 2026", result)
     }
+
+    @Test
+    fun formatFull_2025_dec_6_returnsFormattedString() {
+        val date = LocalDate.of(2025, 12, 6)
+        val result = DateFormatter.formatFull(date)
+        assertEquals("6 Dec 2025", result)
+    }
 }

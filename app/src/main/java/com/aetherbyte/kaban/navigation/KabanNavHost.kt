@@ -1,9 +1,12 @@
 package com.aetherbyte.kaban.navigation
 
+import android.content.ContextWrapper
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -13,10 +16,42 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import com.aetherbyte.kaban.core.designsystem.components.EditorContainer
+import com.aetherbyte.kaban.domain.model.TransactionType
+import com.aetherbyte.kaban.feature.budgets.BudgetsScreen
+import com.aetherbyte.kaban.feature.budgets.editor.BudgetEditorScreen
+import com.aetherbyte.kaban.feature.categories.CategoriesScreen
+import com.aetherbyte.kaban.feature.categories.CategoriesViewModel
+import com.aetherbyte.kaban.feature.categories.editor.CategoryEditorEvent
+import com.aetherbyte.kaban.feature.categories.editor.CategoryEditorScreen
+import com.aetherbyte.kaban.feature.categories.editor.CategoryEditorViewModel
+import com.aetherbyte.kaban.feature.dashboard.DashboardContent
+import com.aetherbyte.kaban.feature.dashboard.DashboardScreen
+import com.aetherbyte.kaban.feature.dashboard.DashboardUiState
+import com.aetherbyte.kaban.feature.dashboard.DashboardViewModel
 import com.aetherbyte.kaban.feature.more.MoreScreen
+import com.aetherbyte.kaban.feature.reports.ReportsScreen
+import com.aetherbyte.kaban.feature.savings.SavingsScreen
+import com.aetherbyte.kaban.feature.savings.detail.GoalDetailScreen
+import com.aetherbyte.kaban.feature.savings.editor.GoalEditorScreen
 import com.aetherbyte.kaban.feature.settings.AboutScreen
 import com.aetherbyte.kaban.feature.settings.SettingsScreen
 import com.aetherbyte.kaban.feature.settings.SettingsViewModel
+import com.aetherbyte.kaban.feature.transactions.TransactionsScreen
+import com.aetherbyte.kaban.feature.transactions.editor.EditorEvent
+import com.aetherbyte.kaban.feature.transactions.editor.TransactionEditorScreen
+import com.aetherbyte.kaban.feature.transactions.editor.TransactionEditorViewModel
+
+@Composable
+private fun isHiltAvailable(): Boolean {
+    var ctx = LocalContext.current
+    while (ctx is ContextWrapper) {
+        if (ctx is dagger.hilt.internal.GeneratedComponentManager<*> || ctx is dagger.hilt.internal.GeneratedComponent) {
+            return true
+        }
+        ctx = ctx.baseContext
+    }
+    return false
+}
 
 @Composable
 fun KabanNavHost(
@@ -29,19 +64,114 @@ fun KabanNavHost(
         modifier = modifier
     ) {
         composable<Route.Dashboard> {
-            PlaceholderScreen("Dashboard")
+            if (isHiltAvailable()) {
+                val viewModel: DashboardViewModel = hiltViewModel()
+                val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+                DashboardScreen(
+                    uiState = uiState,
+                    onPreviousMonth = viewModel::onPreviousMonth,
+                    onNextMonth = viewModel::onNextMonth,
+                    onRetry = viewModel::retry,
+                    onTransactionClick = { txId ->
+                        navController.navigate(Route.TransactionEditor(transactionId = txId))
+                    },
+                    onViewAllTransactions = {
+                        navController.navigateToTab(TopLevelDestination.TRANSACTIONS)
+                    },
+                    onOpenBudgets = {
+                        navController.navigateToTab(TopLevelDestination.BUDGETS)
+                    },
+                    onCategoryClick = { categoryId, month ->
+                        navController.navigate(
+                            Route.Transactions(
+                                initialType = TransactionType.EXPENSE.name,
+                                initialCategoryId = categoryId,
+                                initialMonth = month.toString()
+                            )
+                        )
+                    }
+                )
+            } else {
+                DashboardContent(
+                    uiState = DashboardUiState(),
+                    onPreviousMonth = {},
+                    onNextMonth = {},
+                    onRetry = {},
+                    onTransactionClick = { txId ->
+                        navController.navigate(Route.TransactionEditor(transactionId = txId))
+                    },
+                    onViewAllTransactions = {
+                        navController.navigateToTab(TopLevelDestination.TRANSACTIONS)
+                    },
+                    onOpenBudgets = {
+                        navController.navigateToTab(TopLevelDestination.BUDGETS)
+                    },
+                    onCategoryClick = { categoryId, month ->
+                        navController.navigate(
+                            Route.Transactions(
+                                initialType = TransactionType.EXPENSE.name,
+                                initialCategoryId = categoryId,
+                                initialMonth = month.toString()
+                            )
+                        )
+                    }
+                )
+            }
         }
         composable<Route.Transactions> {
-            PlaceholderScreen("Transactions")
+            if (isHiltAvailable()) {
+                TransactionsScreen(
+                    onNavigateToEditor = { txId ->
+                        navController.navigate(Route.TransactionEditor(transactionId = txId))
+                    },
+                    onAddTransaction = {
+                        navController.navigate(Route.TransactionEditor())
+                    }
+                )
+            } else {
+                PlaceholderScreen("Transactions")
+            }
         }
         composable<Route.Budgets> {
-            PlaceholderScreen("Budgets")
+            BudgetsScreen(
+                onNavigateToEditor = { budgetId, month ->
+                    navController.navigate(Route.BudgetEditor(budgetId = budgetId, month = month.toString()))
+                },
+                onNavigateToTransactions = { categoryId, month ->
+                    navController.navigate(
+                        Route.Transactions(
+                            initialType = TransactionType.EXPENSE.name,
+                            initialCategoryId = categoryId,
+                            initialMonth = month.toString()
+                        )
+                    )
+                }
+            )
         }
         composable<Route.Savings> {
-            PlaceholderScreen("Savings")
+            SavingsScreen(
+                onAddGoal = { navController.navigate(Route.GoalEditor()) },
+                onGoalClick = { goalId -> navController.navigate(Route.GoalDetail(goalId = goalId)) }
+            )
         }
         composable<Route.GoalDetail> {
-            PlaceholderScreen("Goal Detail", onBack = { navController.popBackStack() })
+            GoalDetailScreen(
+                onBack = { navController.popBackStack() },
+                onEditGoal = { goalId -> navController.navigate(Route.GoalEditor(goalId = goalId)) },
+                onDeposit = { goalId ->
+                    navController.navigate(
+                        Route.TransactionEditor(type = TransactionType.SAVINGS_DEPOSIT.name, goalId = goalId)
+                    )
+                },
+                onWithdraw = { goalId ->
+                    navController.navigate(
+                        Route.TransactionEditor(type = TransactionType.SAVINGS_WITHDRAWAL.name, goalId = goalId)
+                    )
+                },
+                onTransactionClick = { txId ->
+                    navController.navigate(Route.TransactionEditor(transactionId = txId))
+                }
+            )
         }
         composable<Route.More> {
             MoreScreen(
@@ -53,22 +183,43 @@ fun KabanNavHost(
             )
         }
         composable<Route.Reports> {
-            PlaceholderScreen("Reports", onBack = { navController.popBackStack() })
+            ReportsScreen(onBack = { navController.popBackStack() })
         }
         composable<Route.Categories> {
-            PlaceholderScreen("Categories", onBack = { navController.popBackStack() })
+            if (isHiltAvailable()) {
+                val viewModel: CategoriesViewModel = hiltViewModel()
+                val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+                CategoriesScreen(
+                    uiState = uiState,
+                    onSelectKind = viewModel::onSelectKind,
+                    onAddCategory = { kind -> navController.navigate(Route.CategoryEditor(kind = kind.name)) },
+                    onEditCategory = { id -> navController.navigate(Route.CategoryEditor(categoryId = id)) },
+                    onArchive = viewModel::onArchive,
+                    onDeleteRequested = viewModel::onDeleteRequested,
+                    onDeleteConfirmed = viewModel::onDeleteConfirmed,
+                    onDeleteDismissed = viewModel::onDeleteDismissed,
+                    onRetry = viewModel::retry,
+                    onBack = { navController.popBackStack() }
+                )
+            } else {
+                PlaceholderScreen("Categories", onBack = { navController.popBackStack() })
+            }
         }
         composable<Route.BackupRestore> {
             PlaceholderScreen("Backup & Restore", onBack = { navController.popBackStack() })
         }
         composable<Route.Settings> {
-            val viewModel: SettingsViewModel = hiltViewModel()
-            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-            SettingsScreen(
-                uiState = uiState,
-                onThemeSelected = viewModel::onThemeSelected,
-                onBack = { navController.popBackStack() }
-            )
+            if (isHiltAvailable()) {
+                val viewModel: SettingsViewModel = hiltViewModel()
+                val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+                SettingsScreen(
+                    uiState = uiState,
+                    onThemeSelected = viewModel::onThemeSelected,
+                    onBack = { navController.popBackStack() }
+                )
+            } else {
+                PlaceholderScreen("Settings", onBack = { navController.popBackStack() })
+            }
         }
         composable<Route.About> {
             AboutScreen(onBack = { navController.popBackStack() })
@@ -77,41 +228,84 @@ fun KabanNavHost(
         dialog<Route.TransactionEditor>(
             dialogProperties = DialogProperties(usePlatformDefaultWidth = false)
         ) {
-            EditorContainer(
-                title = "Transaction Editor",
-                onClose = { navController.popBackStack() }
-            ) {
-                Text("Transaction editor content")
+            if (isHiltAvailable()) {
+                val viewModel: TransactionEditorViewModel = hiltViewModel()
+                val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+                LaunchedEffect(Unit) {
+                    viewModel.events.collect { event ->
+                        when (event) {
+                            EditorEvent.Close -> navController.popBackStack()
+                        }
+                    }
+                }
+
+                TransactionEditorScreen(
+                    uiState = uiState,
+                    onTypeChange = viewModel::onTypeChange,
+                    onAmountChange = viewModel::onAmountChange,
+                    onCategorySelect = viewModel::onCategorySelect,
+                    onGoalSelect = viewModel::onGoalSelect,
+                    onDateChange = viewModel::onDateChange,
+                    onDescriptionChange = viewModel::onDescriptionChange,
+                    onNoteChange = viewModel::onNoteChange,
+                    onSave = viewModel::onSave,
+                    onDelete = viewModel::onDelete,
+                    onDismissError = viewModel::onDismissError,
+                    onCreateGoal = { navController.navigate(Route.GoalEditor()) },
+                    onClose = { navController.popBackStack() }
+                )
+            } else {
+                EditorContainer(
+                    title = "Transaction Editor",
+                    onClose = { navController.popBackStack() }
+                ) {
+                    Text("Transaction Editor Placeholder")
+                }
             }
         }
         dialog<Route.BudgetEditor>(
             dialogProperties = DialogProperties(usePlatformDefaultWidth = false)
         ) {
-            EditorContainer(
-                title = "Budget Editor",
+            BudgetEditorScreen(
                 onClose = { navController.popBackStack() }
-            ) {
-                Text("Budget editor content")
-            }
+            )
         }
         dialog<Route.GoalEditor>(
             dialogProperties = DialogProperties(usePlatformDefaultWidth = false)
         ) {
-            EditorContainer(
-                title = "Goal Editor",
-                onClose = { navController.popBackStack() }
-            ) {
-                Text("Goal editor content")
-            }
+            GoalEditorScreen(
+                onDismiss = { navController.popBackStack() }
+            )
         }
         dialog<Route.CategoryEditor>(
             dialogProperties = DialogProperties(usePlatformDefaultWidth = false)
         ) {
-            EditorContainer(
-                title = "Category Editor",
-                onClose = { navController.popBackStack() }
-            ) {
-                Text("Category editor content")
+            if (isHiltAvailable()) {
+                val viewModel: CategoryEditorViewModel = hiltViewModel()
+                val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+                LaunchedEffect(Unit) {
+                    viewModel.events.collect { event ->
+                        when (event) {
+                            CategoryEditorEvent.Close -> navController.popBackStack()
+                        }
+                    }
+                }
+                CategoryEditorScreen(
+                    uiState = uiState,
+                    onNameChange = viewModel::onNameChange,
+                    onColorSelect = viewModel::onColorSelect,
+                    onIconSelect = viewModel::onIconSelect,
+                    onSave = viewModel::onSave,
+                    onClose = { navController.popBackStack() }
+                )
+            } else {
+                EditorContainer(
+                    title = "Category Editor",
+                    onClose = { navController.popBackStack() }
+                ) {
+                    Text("Category Editor Placeholder")
+                }
             }
         }
     }

@@ -141,3 +141,51 @@ fun EditorContainer(
         }
     }
 }
+
+@Composable
+fun ConfirmDialog(
+    title: String,
+    message: String,
+    confirmLabel: String,
+    destructive: Boolean = false,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier.widthIn(max = 560.dp),
+        title = {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineSmall
+            )
+        },
+        text = {
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        },
+        confirmButton = {
+            if (destructive) {
+                KabanDestructiveButton(
+                    text = confirmLabel,
+                    onClick = onConfirm
+                )
+            } else {
+                KabanPrimaryButton(
+                    text = confirmLabel,
+                    onClick = onConfirm
+                )
+            }
+        },
+        dismissButton = {
+            KabanTextButton(
+                text = stringResource(R.string.action_cancel),
+                onClick = onDismiss
+            )
+        }
+    )
+}
+

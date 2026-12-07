@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.Kaban" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.Kaban" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F6F4F9</item>
+    </style>
 
     <style name="Theme.Kaban.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">#121116</item>

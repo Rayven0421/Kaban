@@ -59,6 +59,9 @@
     <string name="top_bar_expand">Expand navigation sidebar</string>
     <string name="top_bar_collapse">Collapse navigation sidebar</string>
     <string name="placeholder_message">This screen is built in a later phase.</string>
+    <string name="date_picker_title">Select date</string>
+    <string name="month_stepper_previous">Previous month</string>
+    <string name="month_stepper_next">Next month</string>
 
     <!-- More, Settings & About -->
     <string name="more_title">More</string>
@@ -81,4 +84,219 @@
     <string name="about_licences_heading">Fonts &amp; Licences</string>
     <string name="about_licences_text">Bricolage Grotesque and Instrument Sans — SIL Open Font License 1.1</string>
     <string name="about_version">Version %1$s (%2$d)</string>
+    <string name="character_counter">%1$d / %2$d</string>
+    <string name="transaction_fallback_deposit">Savings deposit</string>
+    <string name="transaction_fallback_withdrawal">Savings withdrawal</string>
+    <string name="type_income">Income</string>
+    <string name="type_expense">Expense</string>
+    <string name="type_savings_deposit">Deposit</string>
+    <string name="type_savings_withdrawal">Withdrawal</string>
+    <string name="categories_title">Categories</string>
+    <string name="categories_expense">Expenses</string>
+    <string name="categories_income">Income</string>
+    <string name="categories_add">Add category</string>
+    <string name="categories_archived">Archived</string>
+    <string name="categories_archive">Archive</string>
+    <string name="categories_unarchive">Unarchive</string>
+    <string name="categories_delete">Delete</string>
+    <string name="categories_move_message">%1$d transactions use this category. Move them to:</string>
+    <string name="categories_budgets_deleted">%1$d budgets for this category will be deleted.</string>
+    <string name="categories_move_and_delete">Move and delete</string>
+    <string name="categories_archive_instead">Archive instead</string>
+    <string name="categories_empty_title">No categories</string>
+    <string name="categories_empty_message">Add your first category to get started.</string>
+    <string name="editor_category_title_new">New category</string>
+    <string name="editor_category_title_edit">Edit category</string>
+    <string name="editor_category_name">Name</string>
+    <string name="editor_category_colour">Colour</string>
+    <string name="editor_category_icon">Icon</string>
+
+    <!-- Transaction editor -->
+    <string name="editor_title_new">New transaction</string>
+    <string name="editor_title_edit">Edit transaction</string>
+    <string name="editor_type_expense">Expense</string>
+    <string name="editor_type_income">Income</string>
+    <string name="editor_type_savings">Savings</string>
+    <string name="editor_savings_deposit">Deposit</string>
+    <string name="editor_savings_withdrawal">Withdrawal</string>
+    <string name="editor_amount">Amount</string>
+    <string name="editor_description">Description</string>
+    <string name="editor_note">Note (optional)</string>
+    <string name="editor_date">Date</string>
+    <string name="editor_no_goals">Create a savings goal first</string>
+    <string name="editor_create_goal">Create goal</string>
+    <string name="editor_goal_saved_hint">Saved in this goal: %1$s</string>
+    <string name="editor_save_another">Save &amp; add another</string>
+    <string name="editor_added_count">%1$d added</string>
+    <string name="editor_discard_title">Discard changes?</string>
+    <string name="editor_discard_message">Your changes won’t be saved.</string>
+    <string name="editor_deleted">Transaction deleted</string>
+
+    <!-- History screen -->
+    <plurals name="history_summary">
+        <item quantity="one">%1$d transaction · Income %2$s · Expense %3$s</item>
+        <item quantity="other">%1$d transactions · Income %2$s · Expense %3$s</item>
+    </plurals>
+    <string name="history_empty_title">No transactions yet</string>
+    <string name="history_empty_message">Add your first transaction to get started.</string>
+    <string name="history_no_matches">No matches</string>
+    <string name="history_no_matches_message">Try clearing or adjusting your filters.</string>
+    <string name="history_clear_filters">Clear filters</string>
+    <string name="history_retry">Retry</string>
+    <string name="history_search">Search transactions</string>
+    <string name="history_select_hint">Select a transaction to see details</string>
+    <string name="filter_type_all">All types</string>
+    <string name="filter_type_income">Income</string>
+    <string name="filter_type_expense">Expense</string>
+    <string name="filter_type_savings">Savings</string>
+    <string name="filter_sort_newest">Newest first</string>
+    <string name="filter_sort_oldest">Oldest first</string>
+    <string name="filter_sort_highest">Highest amount</string>
+    <string name="filter_sort_lowest">Lowest amount</string>
+    <string name="filter_sort_label">Sort: %1$s</string>
+    <string name="filter_select_categories">Select Categories</string>
+    <string name="filter_selected">Selected</string>
+    <string name="filter_select">Select</string>
+    <string name="filter_clear">Clear</string>
+    <string name="filter_apply">Apply</string>
+    <string name="search_clear">Clear search</string>
+    <string name="detail_category">Category: %1$s</string>
+    <string name="detail_note">Note:</string>
+
+    <string name="transactions_empty_title">No transactions yet</string>
+    <string name="transactions_empty_message">Add your first transaction to get started.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Welcome to Kaban</string>
+    <string name="onboarding_subtitle">Know what’s left.</string>
+    <string name="onboarding_currency_label">Currency</string>
+    <string name="onboarding_amount_label">How much money do you have right now?</string>
+    <string name="onboarding_get_started">Get started</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="chart_bar_description">Daily spending, total %1$s, highest on %2$s with %3$s</string>
+    <string name="chart_bar_empty">No spending recorded this month.</string>
+    <string name="chart_other">Other</string>
+
+    <!-- Dashboard -->
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+    <string name="dashboard_balance_label">Available balance</string>
+    <string name="dashboard_balance_negative">Your balance is below zero</string>
+    <string name="dashboard_total_funds">Total funds %1$s · %2$s in savings</string>
+    <string name="dashboard_income">Income</string>
+    <string name="dashboard_expense">Expense</string>
+    <string name="dashboard_savings">Savings</string>
+    <string name="dashboard_net_savings">Net savings this month</string>
+    <string name="dashboard_budget_title">Budget</string>
+    <string name="dashboard_budget_empty">Set a monthly budget to track your spending</string>
+    <string name="dashboard_budget_set">Set budget</string>
+    <string name="budget_spent_of">%1$s of %2$s</string>
+    <string name="budget_percent">%1$d%%</string>
+    <string name="budgets_add">Add budget</string>
+    <string name="budget_overall">Overall</string>
+    <string name="budget_left">%1$s left</string>
+    <string name="budget_status_over_budget">Over budget by %1$s</string>
+    <string name="budget_status_near_limit">Near limit</string>
+    <string name="budget_status_under_pace">Under pace</string>
+    <string name="budget_status_on_pace">On pace</string>
+    <string name="budget_status_over_pace">Ahead of pace</string>
+    <string name="budgets_set_overall">Set overall budget</string>
+    <string name="budgets_empty_title">No budgets set</string>
+    <string name="budgets_empty_message">Set a budget to control your spending</string>
+
+    <!-- Budget Editor -->
+    <string name="budget_editor_title_add">Add budget</string>
+    <string name="budget_editor_title_edit">Edit budget</string>
+    <string name="budget_editor_scope">Budget for</string>
+    <string name="budget_editor_scope_overall">Overall</string>
+    <string name="budget_editor_scope_category">Category</string>
+    <string name="budget_editor_applies">Applies every month from %1$s</string>
+    <string name="budget_editor_apply_from">Apply from</string>
+    <string name="budget_editor_end">End budget from %1$s</string>
+    <string name="budget_editor_delete">Delete budget</string>
+    <string name="budget_delete_confirm_title">Delete budget?</string>
+    <string name="budget_delete_confirm_message">This will delete this budget for all months.</string>
+    <string name="dashboard_recent_title">Recent transactions</string>
+    <string name="dashboard_recent_empty">Add your first transaction</string>
+    <string name="dashboard_view_all">View all</string>
+    <string name="dashboard_chart_spending">Daily spending</string>
+    <string name="dashboard_chart_categories">Spending by category</string>
+    <string name="dashboard_insight_more">%1$s more than last month</string>
+    <string name="dashboard_insight_less">%1$s less than last month</string>
+    <string name="dashboard_safe_spend">Safe to spend %1$s per day</string>
+
+    <!-- Savings -->
+    <string name="savings_add">Add goal</string>
+    <string name="savings_show_archived">Show archived</string>
+    <string name="savings_empty_title">Create your first savings goal</string>
+    <string name="savings_empty_message">Set money aside for future plans, emergencies, or large purchases.</string>
+    <string name="goal_saved_of">%1$s of %2$s · %3$d%%</string>
+    <string name="goal_target_date">Target: %1$s</string>
+    <string name="goal_suggested_monthly">Save about %1$s per month</string>
+    <string name="goal_reached">Goal reached</string>
+
+    <!-- Goal Editor -->
+    <string name="goal_editor_title_add">New savings goal</string>
+    <string name="goal_editor_title_edit">Edit savings goal</string>
+    <string name="goal_editor_name">Goal name</string>
+    <string name="goal_editor_target_amount">Target amount</string>
+    <string name="goal_editor_target_date">Target date (optional)</string>
+    <string name="goal_editor_no_target_date">No target date set</string>
+    <string name="goal_editor_description">Description (optional)</string>
+    <string name="goal_editor_color">Color</string>
+    <string name="goal_editor_icon">Icon</string>
+
+    <!-- Goal Detail -->
+    <string name="goal_detail_saved">Saved</string>
+    <string name="goal_detail_remaining">Remaining</string>
+    <string name="goal_detail_target_date">Target date</string>
+    <string name="goal_detail_suggested_monthly">Suggested monthly</string>
+    <string name="goal_detail_contributions">Contributions</string>
+    <string name="goal_detail_no_contributions">No contributions yet</string>
+    <string name="goal_delete_confirm_title">Delete goal?</string>
+    <string name="goal_delete_message">This removes %1$d contribution records and returns %2$s to your available balance.</string>
+    <string name="goal_archived_snackbar">Goal archived</string>
+    <string name="goal_unarchived_snackbar">Goal unarchived</string>
+    <string name="goal_deleted_snackbar">Goal deleted</string>
+
+    <!-- Default categories -->
+    <string name="category_default_food">Food &amp; Dining</string>
+    <string name="category_default_transport">Transport</string>
+    <string name="category_default_bills">Bills &amp; Utilities</string>
+    <string name="category_default_shopping">Shopping</string>
+    <string name="category_default_health">Health</string>
+    <string name="category_default_entertainment">Entertainment</string>
+    <string name="category_default_education">Education</string>
+    <string name="category_default_other_expense">Other</string>
+    <string name="category_default_salary">Salary</string>
+    <string name="category_default_allowance">Allowance</string>
+    <string name="category_default_business">Business</string>
+    <string name="category_default_gifts">Gifts</string>
+    <string name="category_default_other_income">Other income</string>
+    <string name="category_default_opening_balance">Opening balance</string>
+
+    <!-- Reports -->
+    <string name="reports_title">Reports</string>
+    <string name="reports_select_range">Select range</string>
+    <string name="reports_preset_this_month">This month</string>
+    <string name="reports_preset_last_month">Last month</string>
+    <string name="reports_preset_custom">Custom</string>
+    <string name="reports_custom_start">Start date</string>
+    <string name="reports_custom_end">End date</string>
+    <string name="reports_preview_title">Report Preview</string>
+    <string name="reports_preview_income">Income</string>
+    <string name="reports_preview_expense">Expense</string>
+    <string name="reports_preview_net_savings">Net savings</string>
+    <string name="reports_preview_net_cash_flow">Net cash flow</string>
+    <string name="reports_preview_transactions">Transactions</string>
+    <string name="reports_preview_top_categories">Top Categories</string>
+    <string name="reports_export_pdf">Export PDF</string>
+    <string name="reports_export_xlsx">Export Excel</string>
+    <string name="reports_export_csv">Export CSV</string>
+    <string name="reports_empty">No transactions in this period</string>
+    <string name="reports_saved">Report saved</string>
+    <string name="reports_failed">Couldn’t create the file</string>
+    <string name="reports_formatted_pair">%1$s: %2$s</string>
+    <string name="reports_bullet_pair">• %1$s: %2$s</string>
 </resources>

@@ -145,8 +145,8 @@ gantt
 * **Dependencies:** Phases 5 and 8.
 * **Deliverables:** Reports screen with three working exports.
 * **Completion criteria**
-  - [ ] AC-08-1…6.
-  - [ ] Export tests of `TESTING.md` §10 pass; the XLSX opens without a repair prompt in **Excel, LibreOffice and Google Sheets** (each ticked in `PROGRESS.md`).
+  - [x] AC-08-1…6.
+  - [x] Export tests of `TESTING.md` §10 pass; the XLSX opens without a repair prompt in **Excel, LibreOffice and Google Sheets** (each ticked in `PROGRESS.md`).
   - [ ] If the XLSX cannot be made reliable, the owner has decided (and `DECISIONS.md` records) to ship CSV only; the criterion for Excel is then waived **by that decision only**.
 
 ### Phase 10 — Finance Journal (OPTIONAL, POSTPONED)

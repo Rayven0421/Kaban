@@ -92,3 +92,7 @@ you have failed the same thing 3 times; a HUMAN/manual step is next (P1-T04 font
 manual XLSX/offline checks, signing keys); a phase gate is reached; or you have
 completed 5 tasks in this run.
 Never leave the build broken when you stop.
+
+## 12. PROGRESS date and time
+
+the progress should be using os time so it will be accurate.

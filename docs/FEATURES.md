@@ -75,7 +75,7 @@ POST-MVP (not scheduled): biometric lock, recurring transactions, reminders and 
   3. `BalanceHeroCard`: available balance (CALC-05, **all time, not month-scoped**), line “Total funds ₱X · ₱Y in savings”. If balance < 0: amount in `error` colour and the text “Your balance is below zero”.
   4. `SummaryCard`s: **Income** (CALC-01 for the selected month), **Expense** (CALC-02), **Savings** (CALC-04 net savings for the month).
   5. `BudgetOverviewCard`: overall budget `BudgetMeter` + “₱X left of ₱Y” + (current month only) “Safe to spend ₱Z per day” (CALC-18); up to 3 category budgets as compact meters (highest `fractionUsed` first). With no budgets: text “Set a monthly budget to track your spending” and a button to `Budgets`.
-  6. `InsightRow` chips: “₱X more/less than last month” (only when last month's expense > 0), and the safe-spend chip when available.
+  6. `InsightRow` chip: “₱X more/less than last month” (only when last month's expense > 0). The safe-to-spend figure is shown **only** inside the budget card (item 5), never duplicated as a chip.
   7. `SpendingBarChartCard`: `BarChart` of daily expenses for the selected month.
   8. `CategoryDonutCard`: `DonutChart` of expenses by category for the selected month (empty message if none).
   9. `RecentTransactionsCard`: the 5 latest transactions (all time, newest by date then creation time) using `TransactionRow`; “View all” → `Transactions`.

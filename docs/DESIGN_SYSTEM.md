@@ -185,6 +185,24 @@ Kaban uses **tonal layering**, not heavy shadows.
 
 The dashboard hero card sits on `surface` with a `heroGlow` radial gradient from its top-start corner. No other gradients.
 
+### 7.1 App frame and screen layout foundations (apply to **every** screen)
+
+These rules exist because screens built independently drift apart (white gaps, different margins). They are mandatory.
+
+| Topic | Rule |
+|---|---|
+| Root background | `MainActivity` wraps **everything** (onboarding and the app) in `KabanTheme { Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) { … } }`. No screen sets its own background colour, and none uses `Color.White`, `Color.Black`, `Color(0x…)` or `Color.Unspecified` |
+| Window background | The window background (visible behind the IME, during resize and at start-up) must match the theme: `res/values/themes.xml` (light) and `res/values-night/themes.xml` (dark) set `android:windowBackground` to `#F6F4F9` / `#121116` (XML colour resources are allowed). The in-app theme setting still wins through the root `Surface` |
+| Top bar | `KabanTopBar` is **full-bleed**: background `surface`, a 1 dp `outline` divider at the bottom, status-bar inset handled inside it. Its content (title, icons) starts at the screen margin (§5). Height 64 dp below the status bar |
+| Screen body | Every screen is `Column { KabanTopBar(...); ContentContainer { body } }`. **`ContentContainer` is the only place that applies the horizontal screen margin (16 / 24 / 32 dp) and the max width.** Screen bodies, `LazyColumn`s and `LazyVerticalGrid`s must **not** add their own horizontal padding; they use `contentPadding` for vertical spacing only. Result: the left edge of the title, the month stepper, every card, every row icon and every chip is at the same x position |
+| Vertical rhythm | 12 dp (`KabanSpacing.m`) between the top bar and the first element; gutter (12 / 16 / 24 dp) between cards; 24 dp between sections |
+| Bottom clearance | When `navigationStyle == FLOATING_BAR`, scrolling content gets bottom `contentPadding` of 88 dp + the system navigation-bar inset so the last item is never hidden behind the bar. The scaffold exposes it as `LocalChromeBottomPadding` (a `staticCompositionLocalOf<Dp>`) |
+| Cards and steppers | `MonthStepper` and cards fill the container width (same width on Dashboard, Budgets and Transactions) |
+| Empty states | Title in `onSurface`, message in `onSurfaceMuted`; both must be clearly readable on the background in dark and light themes |
+| Filter chips | Use Material 3 `FilterChip` styled with the theme (`primaryContainer` when selected); aligned to the screen margin |
+| Hard-coded colours | Forbidden outside `Color.kt` and the category palette (`verifyRules` VR-7) |
+
+
 ---
 
 ## 8. Components
@@ -224,7 +242,7 @@ All sizes in dp. All components are in `core/designsystem/components/` and liste
 | `ConfirmDialog(title, message, confirmLabel, destructive)` | M3 `AlertDialog` styled with `shape.large`; max width 560 |
 | `EditorContainer(title, onClose, content, footer)` | Used by every editor destination (`dialog<>` in the NavHost). **Compact width and not short-height:** full-screen `surface` with a top bar (close icon at start, title) and a sticky footer for buttons. **Otherwise:** centred card, width = min(560, 90% of window), max height 90% of window, `shape.extraLarge`, scrollable body, sticky footer. Always handles Back = close. Applies IME padding so buttons stay visible |
 | `FilterPanel` | An inline row of filter chips (Type, Category, Month/All time, Sort) at **all** widths; choosing categories opens a multi-select list in an M3 `ModalBottomSheet` at all widths. On Compact the chip row sits under the top bar and the search field expands from a top-bar icon; on Medium and Expanded the search field is always visible (see §11.4) |
-| Snackbar | M3 `SnackbarHost` provided by `KabanScaffold`, `shape.medium`; undo action label “Undo”; auto-dismiss 6 s |
+| Snackbar | M3 `SnackbarHost` provided by `KabanScaffold`. Custom colours (**not** the default inverse light surface): container `surfaceRaised`, text `onSurface`, action label `primary`, 1 dp `outline` border, `shape.medium`. Horizontal margin = the screen margin; on Compact it sits above the floating bar (bottom offset = 88 dp + navigation-bar inset). Shown with `SnackbarDuration.Indefinite` and dismissed by the scaffold after **6 s**; a new message dismisses the current one first; undo action label “Undo” |
 
 ### 8.5 Transaction components
 | Component | Spec |
@@ -322,7 +340,7 @@ Screens must read these values from `KabanLayout` and **never compare raw dp val
 
 | Style | Component | Spec |
 |---|---|---|
-| `FLOATING_BAR` | `KabanFloatingNavBar` | Pill, height 64, max width 480, centred horizontally, floats 12 dp above the system navigation inset, `surface` + elevation level 3. Items: Home, Transactions, **raised Add button (56 dp circle, `primary`, overlaps the bar by 12 dp)**, Budgets, Savings. Selected item shows `primaryContainer` indicator + label. The **More** screen is opened from a top-bar icon (⋯) on every top-level screen. Content gets 88 dp bottom padding so nothing hides behind the bar |
+| `FLOATING_BAR` | `KabanFloatingNavBar` | Pill, height 64, **horizontal margin = the screen margin (16 dp) on both sides**, width = min(480 dp, available width), centred, floats 12 dp above the system navigation-bar inset (never under the gesture area), `surface` + 1 dp `outline` border + elevation level 3. **Five equal-width slots** (`weight(1f)` each); the middle slot is reserved for the Add button so items are evenly spaced and the whole bar is symmetric. Each item: 24 dp icon above a one-line label (`labelSmall`, `maxLines = 1`, no wrapping, ellipsis) — labels must fit at 320 dp wide; when the system font scale is above 1.3 show icons only (labels remain in `contentDescription`). Items: Home, Transactions, **raised Add button (56 dp circle, `primary`, overlaps the bar by 12 dp)**, Budgets, Savings. Selected item shows a `primaryContainer` pill indicator (32 dp high, sized to the icon with 16 dp horizontal padding, **always inside the bar with at least 4 dp clearance from its edges**) + label in `onSurface`. The **More** screen is opened from a top-bar icon (⋯) on every top-level screen. Content gets 88 dp bottom padding so nothing hides behind the bar |
 | `RAIL` | `KabanNavigationRail` | M3 `NavigationRail`, width 80: header with logo mark; extended-looking Add `FloatingActionButton` at the top (icon only, 56 dp); items Home, Transactions, Budgets, Savings; **More at the bottom** |
 | `SIDEBAR` | `KabanSidebar` | Collapsed 80 dp ↔ expanded 240 dp via a toggle button (state remembered in `rememberSaveable`; **not** hover-only, because touch devices have no hover; mouse hover may additionally show tooltips). Expanded: logo + name, extended Add button (“Add transaction”), items with icon + label, More at the bottom. Selected item uses `primaryContainer` |
 
@@ -377,7 +395,7 @@ Every `XContent` composable has previews for: Compact portrait (360 × 800), Med
 | `EmptyState`, `ErrorState`, `ShimmerBox`, `SectionHeader` | `components/States.kt` | §9 |
 | `KabanTopBar(title, onBack: (() -> Unit)? = null, actions)`, `LocalOnOpenMore` | `components/TopBar.kt` | Top bar. When `onBack` is null (top-level screen) **and** `KabanLayout.navigationStyle == FLOATING_BAR`, it automatically shows the ⋯ More icon that calls `LocalOnOpenMore`. When `onBack` is set it shows a back arrow. Height 64 dp, `headlineMedium` title on Medium+ and `titleLarge` on Compact |
 | `BarChart`, `DonutChart`, `ChartMath` | `charts/` | §8.7 |
-| `KabanFloatingNavBar`, `KabanNavigationRail`, `KabanSidebar`, `KabanScaffold`, `ContentContainer` | `navigation/` (chrome lives under `com.aetherbyte.kaban.navigation`) | §11.3 |
+| `KabanFloatingNavBar`, `KabanNavigationRail`, `KabanSidebar`, `KabanScaffold`, `ContentContainer` | `navigation/` (chrome lives under `com.kaban.app.navigation`) | §11.3 |
 | `UiText.asString()` extension | `UiTextExt.kt` | Resolve `UiText` in composables |
 
 **Rule:** if a needed component is not listed, a task must say so explicitly; otherwise extend an existing component.

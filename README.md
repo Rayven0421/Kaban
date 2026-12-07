@@ -84,13 +84,13 @@ Created during implementation (task P1-T01): `docs/PROGRESS.md` (evidence log) a
 |---|---|---|---|
 | 1 | Foundation and design system | MVP | Completed |
 | 2 | Navigation and adaptive UI | MVP | Completed |
-| 3 | Domain, Room and repositories | MVP | Not started |
-| 4 | Transactions, categories, onboarding | MVP | Not started |
-| 5 | Dashboard | MVP | Not started |
-| 6 | Budgets | MVP | Not started |
-| 7 | Savings | MVP | Not started |
-| 8 | History and filtering | MVP | Not started |
-| 9 | PDF, Excel, CSV export | MVP | Not started |
+| 3 | Domain, Room and repositories | MVP | Completed |
+| 4 | Transactions, categories, onboarding | MVP | Completed |
+| 5 | Dashboard | MVP | Completed |
+| 6 | Budgets | MVP | Completed |
+| 7 | Savings | MVP | Completed |
+| 8 | History and filtering | MVP | Completed |
+| 9 | PDF, Excel, CSV export | MVP | Completed |
 | 11 | Offline testing, reliability, local backup | MVP | Not started |
 | 13 | Final testing and release | MVP | Not started |
 | 10 | Finance Journal | Optional, postponed | Not scheduled |
