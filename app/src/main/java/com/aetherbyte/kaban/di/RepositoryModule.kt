@@ -49,4 +49,10 @@ abstract class RepositoryModule {
     abstract fun bindReportExporter(
         impl: ReportExporterImpl
     ): ReportExporter
+
+    @Binds
+    @Singleton
+    abstract fun bindDataManagementRepository(
+        impl: com.aetherbyte.kaban.data.repository.DataManagementRepositoryImpl
+    ): com.aetherbyte.kaban.domain.repository.DataManagementRepository
 }

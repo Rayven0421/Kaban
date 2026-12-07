@@ -66,6 +66,14 @@ android {
         }
     }
 
+    androidComponents {
+        onVariants { variant ->
+            variant.outputs.forEach { output ->
+                output.outputFileName.set("kaban-1.0-${variant.name}.apk")
+            }
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -84,7 +92,16 @@ android {
 
     sourceSets {
         getByName("androidTest") {
-            assets.srcDirs(files("$projectDir/schemas"))
+            assets.srcDirs("$projectDir/schemas")
+        }
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val appVersion = extensions.getByType<com.android.build.api.dsl.ApplicationExtension>().defaultConfig.versionName ?: "1.0"
+        variant.outputs.forEach { output ->
+            output.outputFileName.set("${rootProject.name.lowercase()}-$appVersion-${variant.name}.apk")
         }
     }
 }

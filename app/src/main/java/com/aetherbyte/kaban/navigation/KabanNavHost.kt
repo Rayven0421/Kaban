@@ -17,6 +17,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import com.aetherbyte.kaban.core.designsystem.components.EditorContainer
 import com.aetherbyte.kaban.domain.model.TransactionType
+import com.aetherbyte.kaban.feature.backup.BackupRestoreScreen
 import com.aetherbyte.kaban.feature.budgets.BudgetsScreen
 import com.aetherbyte.kaban.feature.budgets.editor.BudgetEditorScreen
 import com.aetherbyte.kaban.feature.categories.CategoriesScreen
@@ -206,7 +207,13 @@ fun KabanNavHost(
             }
         }
         composable<Route.BackupRestore> {
-            PlaceholderScreen("Backup & Restore", onBack = { navController.popBackStack() })
+            if (isHiltAvailable()) {
+                BackupRestoreScreen(
+                    onBack = { navController.popBackStack() }
+                )
+            } else {
+                PlaceholderScreen("Backup & Restore", onBack = { navController.popBackStack() })
+            }
         }
         composable<Route.Settings> {
             if (isHiltAvailable()) {

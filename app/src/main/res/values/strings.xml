@@ -299,4 +299,30 @@
     <string name="reports_failed">Couldn’t create the file</string>
     <string name="reports_formatted_pair">%1$s: %2$s</string>
     <string name="reports_bullet_pair">• %1$s: %2$s</string>
+
+    <!-- Backup & Restore -->
+    <string name="backup_title">Backup &amp; Restore</string>
+    <string name="backup_advice">Export a backup before importing or deleting.</string>
+    <string name="backup_export_card_title">Export data</string>
+    <string name="backup_last_backup">Last backup: %1$s</string>
+    <string name="backup_last_backup_never">Never</string>
+    <string name="backup_export_button">Export backup</string>
+    <string name="backup_export_success">Backup exported</string>
+    <string name="backup_import_card_title">Import data</string>
+    <string name="backup_import_card_desc">Restore from a JSON backup file.</string>
+    <string name="backup_import_button">Import backup</string>
+    <string name="backup_import_dialog_title">Import backup</string>
+    <string name="backup_import_dialog_desc">How would you like to import this backup?</string>
+    <string name="backup_import_merge">Merge with existing data</string>
+    <string name="backup_import_replace">Replace all data</string>
+    <string name="backup_replace_confirm_title">Replace all data?</string>
+    <string name="backup_replace_confirm_msg">This will overwrite all current transactions, budgets, goals, and categories with the backup data. This action cannot be undone.</string>
+    <string name="backup_import_success">Imported %1$d categories, %2$d transactions, %3$d budgets, %4$d goals.</string>
+    <string name="backup_delete_card_title">Delete all data</string>
+    <string name="backup_delete_card_desc">Remove all transactions, budgets, goals, and custom categories.</string>
+    <string name="backup_delete_button">Delete all data</string>
+    <string name="backup_delete_dialog_title">Delete all data?</string>
+    <string name="backup_delete_dialog_msg">Type DELETE below to confirm that you want to delete all transactions, budgets, goals, and categories.</string>
+    <string name="backup_delete_confirm_keyword">DELETE</string>
+    <string name="backup_delete_success">All data deleted</string>
 </resources>
