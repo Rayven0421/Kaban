@@ -1,28 +1,44 @@
 package com.aetherbyte.kaban.feature.settings
 
-import androidx.compose.foundation.clickable
+import androidx.biometric.BiometricManager
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Fingerprint
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Payments
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.aetherbyte.kaban.R
 import com.aetherbyte.kaban.core.designsystem.adaptive.rememberKabanLayout
 import com.aetherbyte.kaban.core.designsystem.components.KabanTopBar
+import com.aetherbyte.kaban.core.designsystem.components.SegmentOption
+import com.aetherbyte.kaban.core.designsystem.components.SegmentedTypeSelector
 import com.aetherbyte.kaban.domain.model.ThemeMode
 import com.aetherbyte.kaban.navigation.ContentContainer
 import com.aetherbyte.kaban.navigation.LocalChromeBottomPadding
@@ -31,11 +47,21 @@ import com.aetherbyte.kaban.navigation.LocalChromeBottomPadding
 fun SettingsScreen(
     uiState: SettingsUiState,
     onThemeSelected: (ThemeMode) -> Unit,
+    onBiometricToggled: (Boolean) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val layout = rememberKabanLayout()
     val bottomPadding = LocalChromeBottomPadding.current
+    val context = LocalContext.current
+
+    val isBiometricSupported = remember(context) {
+        val manager = BiometricManager.from(context)
+        val result = manager.canAuthenticate(
+            BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.BIOMETRIC_WEAK
+        )
+        result == BiometricManager.BIOMETRIC_SUCCESS
+    }
 
     Column(modifier = modifier.fillMaxSize()) {
         KabanTopBar(
@@ -47,57 +73,107 @@ fun SettingsScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(top = 12.dp, bottom = bottomPadding)
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .padding(bottom = bottomPadding),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Text(
-                    text = stringResource(R.string.settings_appearance),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-
-                ThemeOptionRow(
-                    label = stringResource(R.string.settings_theme_system),
-                    selected = uiState.themeMode == ThemeMode.SYSTEM,
-                    onClick = { onThemeSelected(ThemeMode.SYSTEM) }
-                )
-                ThemeOptionRow(
-                    label = stringResource(R.string.settings_theme_light),
-                    selected = uiState.themeMode == ThemeMode.LIGHT,
-                    onClick = { onThemeSelected(ThemeMode.LIGHT) }
-                )
-                ThemeOptionRow(
-                    label = stringResource(R.string.settings_theme_dark),
-                    selected = uiState.themeMode == ThemeMode.DARK,
-                    onClick = { onThemeSelected(ThemeMode.DARK) }
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Text(
-                    text = stringResource(R.string.settings_currency),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                // Appearance Section
+                SettingsCard(
+                    title = stringResource(R.string.settings_appearance),
+                    icon = Icons.Outlined.Palette
                 ) {
-                    Column {
-                        Text(
-                            text = stringResource(R.string.settings_currency_format, uiState.currencyCode, uiState.currencySymbol),
-                            style = MaterialTheme.typography.bodyLarge
+                    val themeOptions = listOf(
+                        SegmentOption(ThemeMode.SYSTEM, stringResource(R.string.settings_theme_system)),
+                        SegmentOption(ThemeMode.LIGHT, stringResource(R.string.settings_theme_light)),
+                        SegmentOption(ThemeMode.DARK, stringResource(R.string.settings_theme_dark))
+                    )
+                    SegmentedTypeSelector(
+                        options = themeOptions,
+                        selected = uiState.themeMode,
+                        onSelect = onThemeSelected,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
+                }
+
+                // Security Section
+                SettingsCard(
+                    title = stringResource(R.string.settings_security),
+                    icon = Icons.Outlined.Fingerprint
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.settings_biometric_title),
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = if (isBiometricSupported) {
+                                    stringResource(R.string.settings_biometric_desc)
+                                } else {
+                                    stringResource(R.string.settings_biometric_unavailable)
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Switch(
+                            checked = uiState.biometricEnabled && isBiometricSupported,
+                            onCheckedChange = onBiometricToggled,
+                            enabled = isBiometricSupported
                         )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = stringResource(R.string.settings_currency_note),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                    }
+                }
+
+                // Currency Section
+                SettingsCard(
+                    title = stringResource(R.string.settings_currency),
+                    icon = Icons.Outlined.Payments
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(
+                                    R.string.settings_currency_format,
+                                    uiState.currencyCode,
+                                    uiState.currencySymbol
+                                ),
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = stringResource(R.string.settings_currency_note),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Surface(
+                            shape = com.aetherbyte.kaban.core.designsystem.theme.PillShape,
+                            color = MaterialTheme.colorScheme.primaryContainer
+                        ) {
+                            Text(
+                                text = uiState.currencySymbol,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -106,28 +182,42 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun ThemeOptionRow(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
+private fun SettingsCard(
+    title: String,
+    icon: ImageVector,
+    content: @Composable () -> Unit
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+        )
     ) {
-        RadioButton(
-            selected = selected,
-            onClick = onClick
-        )
-        Spacer(modifier = Modifier.width(12.dp))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyLarge
-        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(bottom = 12.dp)
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(22.dp)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            content()
+        }
     }
 }

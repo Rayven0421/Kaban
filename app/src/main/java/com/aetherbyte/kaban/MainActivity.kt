@@ -2,10 +2,11 @@ package com.aetherbyte.kaban
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -13,13 +14,17 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -29,6 +34,7 @@ import com.aetherbyte.kaban.core.common.SnackbarController
 import com.aetherbyte.kaban.core.common.SnackbarMessage
 import com.aetherbyte.kaban.core.designsystem.theme.KabanTheme
 import com.aetherbyte.kaban.domain.model.TransactionType
+import com.aetherbyte.kaban.feature.main.LockScreen
 import com.aetherbyte.kaban.feature.main.MainUiState
 import com.aetherbyte.kaban.feature.main.MainViewModel
 import com.aetherbyte.kaban.feature.onboarding.OnboardingScreen
@@ -43,7 +49,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
 
     @Inject
     lateinit var snackbarController: SnackbarController
@@ -64,18 +70,34 @@ class MainActivity : ComponentActivity() {
         setContent {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             val shortcutData by shortcutDataState.collectAsStateWithLifecycle()
+            var isUnlocked by remember { mutableStateOf(false) }
+
             when (val state = uiState) {
                 is MainUiState.Loading -> {
                     // Splash screen keeps on screen while Loading
                 }
                 is MainUiState.Ready -> {
+                    val requiresBiometric = state.biometricEnabled && !isUnlocked
+
+                    LaunchedEffect(state.biometricEnabled) {
+                        if (state.biometricEnabled && !isUnlocked) {
+                            promptBiometric(onSuccess = { isUnlocked = true })
+                        }
+                    }
+
                     KabanTheme(themeMode = state.themeMode) {
                         Surface(
                             modifier = Modifier.fillMaxSize(),
                             color = MaterialTheme.colorScheme.background,
                             contentColor = MaterialTheme.colorScheme.onBackground
                         ) {
-                            if (!state.onboardingCompleted) {
+                            if (requiresBiometric) {
+                                LockScreen(
+                                    onUnlockClick = {
+                                        promptBiometric(onSuccess = { isUnlocked = true })
+                                    }
+                                )
+                            } else if (!state.onboardingCompleted) {
                                 OnboardingScreen()
                             } else {
                                 AppContent(
@@ -89,6 +111,25 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private fun promptBiometric(onSuccess: () -> Unit) {
+        val executor = ContextCompat.getMainExecutor(this)
+        val prompt = BiometricPrompt(this, executor, object : BiometricPrompt.AuthenticationCallback() {
+            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                super.onAuthenticationSucceeded(result)
+                onSuccess()
+            }
+        })
+
+        val promptInfo = BiometricPrompt.PromptInfo.Builder()
+            .setTitle(getString(R.string.lock_title))
+            .setSubtitle(getString(R.string.lock_desc))
+            .setNegativeButtonText(getString(R.string.action_cancel))
+            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.BIOMETRIC_WEAK)
+            .build()
+
+        prompt.authenticate(promptInfo)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -151,4 +192,3 @@ private fun AppContent(
         }
     }
 }
-

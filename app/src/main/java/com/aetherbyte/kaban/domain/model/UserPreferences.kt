@@ -4,5 +4,6 @@ data class UserPreferences(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val currencyCode: String = "PHP",
     val onboardingCompleted: Boolean = false,
-    val lastBackupAtEpochMs: Long? = null
+    val lastBackupAtEpochMs: Long? = null,
+    val biometricEnabled: Boolean = false
 )

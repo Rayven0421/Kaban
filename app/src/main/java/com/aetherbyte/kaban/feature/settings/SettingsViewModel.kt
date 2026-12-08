@@ -30,7 +30,8 @@ class SettingsViewModel @Inject constructor(
             SettingsUiState(
                 themeMode = prefs.themeMode,
                 currencyCode = currency.code,
-                currencySymbol = currency.symbol
+                currencySymbol = currency.symbol,
+                biometricEnabled = prefs.biometricEnabled
             )
         }
         .stateIn(
@@ -42,6 +43,17 @@ class SettingsViewModel @Inject constructor(
     fun onThemeSelected(mode: ThemeMode) {
         viewModelScope.launch {
             val result = preferencesRepository.setThemeMode(mode)
+            if (result is AppResult.Failure) {
+                snackbarController.show(
+                    SnackbarMessage(text = UiText.Resource(R.string.error_storage))
+                )
+            }
+        }
+    }
+
+    fun onBiometricToggled(enabled: Boolean) {
+        viewModelScope.launch {
+            val result = preferencesRepository.setBiometricEnabled(enabled)
             if (result is AppResult.Failure) {
                 snackbarController.show(
                     SnackbarMessage(text = UiText.Resource(R.string.error_storage))

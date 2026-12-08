@@ -32,4 +32,8 @@ class PreferencesRepositoryImpl @Inject constructor(
     override suspend fun setLastBackupAt(epochMs: Long): AppResult<Unit> = safeCall {
         dataSource.setLastBackupAt(epochMs)
     }
+
+    override suspend fun setBiometricEnabled(enabled: Boolean): AppResult<Unit> = safeCall {
+        dataSource.setBiometricEnabled(enabled)
+    }
 }

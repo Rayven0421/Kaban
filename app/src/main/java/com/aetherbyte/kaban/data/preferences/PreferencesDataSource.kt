@@ -26,6 +26,7 @@ class PreferencesDataSource @Inject constructor(
         val CURRENCY_CODE = stringPreferencesKey("currency_code")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val LAST_BACKUP_AT = longPreferencesKey("last_backup_at")
+        val BIOMETRIC_ENABLED = booleanPreferencesKey("biometric_enabled")
     }
 
     val preferences: Flow<UserPreferences> = dataStore.data
@@ -46,12 +47,14 @@ class PreferencesDataSource @Inject constructor(
             val currencyCode = prefs[Keys.CURRENCY_CODE] ?: "PHP"
             val onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false
             val lastBackupAt = prefs[Keys.LAST_BACKUP_AT]
+            val biometricEnabled = prefs[Keys.BIOMETRIC_ENABLED] ?: false
 
             UserPreferences(
                 themeMode = themeMode,
                 currencyCode = currencyCode,
                 onboardingCompleted = onboardingCompleted,
-                lastBackupAtEpochMs = lastBackupAt
+                lastBackupAtEpochMs = lastBackupAt,
+                biometricEnabled = biometricEnabled
             )
         }
 
@@ -76,6 +79,12 @@ class PreferencesDataSource @Inject constructor(
     suspend fun setLastBackupAt(epochMs: Long) {
         dataStore.edit { prefs ->
             prefs[Keys.LAST_BACKUP_AT] = epochMs
+        }
+    }
+
+    suspend fun setBiometricEnabled(enabled: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[Keys.BIOMETRIC_ENABLED] = enabled
         }
     }
 }

@@ -6,6 +6,7 @@ sealed interface MainUiState {
     data object Loading : MainUiState
     data class Ready(
         val themeMode: ThemeMode,
-        val onboardingCompleted: Boolean
+        val onboardingCompleted: Boolean,
+        val biometricEnabled: Boolean = false
     ) : MainUiState
 }

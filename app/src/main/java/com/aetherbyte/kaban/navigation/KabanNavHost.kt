@@ -222,6 +222,7 @@ fun KabanNavHost(
                 SettingsScreen(
                     uiState = uiState,
                     onThemeSelected = viewModel::onThemeSelected,
+                    onBiometricToggled = viewModel::onBiometricToggled,
                     onBack = { navController.popBackStack() }
                 )
             } else {

@@ -11,4 +11,5 @@ interface PreferencesRepository {
     suspend fun setCurrency(code: String): AppResult<Unit>
     suspend fun setOnboardingCompleted(completed: Boolean = true): AppResult<Unit>
     suspend fun setLastBackupAt(epochMs: Long): AppResult<Unit>
+    suspend fun setBiometricEnabled(enabled: Boolean): AppResult<Unit>
 }

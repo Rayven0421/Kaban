@@ -75,9 +75,16 @@
     <string name="settings_theme_system">System default</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
+    <string name="settings_security">Security</string>
+    <string name="settings_biometric_title">Biometric App Lock</string>
+    <string name="settings_biometric_desc">Require fingerprint or face unlock when opening Kaban</string>
+    <string name="settings_biometric_unavailable">Biometrics not set up on this device</string>
     <string name="settings_currency">Currency</string>
     <string name="settings_currency_note">Set during setup</string>
     <string name="settings_currency_format">%1$s (%2$s)</string>
+    <string name="lock_title">Kaban is Locked</string>
+    <string name="lock_desc">Authenticate to view your personal budget and financial data.</string>
+    <string name="lock_unlock_button">Unlock Kaban</string>
     <string name="about_title">About</string>
     <string name="about_privacy_statement_1">Your data stays on this device.</string>
     <string name="about_privacy_statement_2">Kaban does not use the internet.</string>

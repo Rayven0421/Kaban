@@ -22,12 +22,13 @@ class MainViewModel @Inject constructor(
         .map { prefs ->
             MainUiState.Ready(
                 themeMode = prefs.themeMode,
-                onboardingCompleted = prefs.onboardingCompleted
+                onboardingCompleted = prefs.onboardingCompleted,
+                biometricEnabled = prefs.biometricEnabled
             ) as MainUiState
         }
         .catch { throwable ->
             Log.e("Kaban", "Error collecting preferences", throwable)
-            emit(MainUiState.Ready(themeMode = ThemeMode.SYSTEM, onboardingCompleted = false))
+            emit(MainUiState.Ready(themeMode = ThemeMode.SYSTEM, onboardingCompleted = false, biometricEnabled = false))
         }
         .stateIn(
             scope = viewModelScope,

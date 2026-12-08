@@ -47,4 +47,10 @@ class FakePreferencesRepository(
         _preferences.update { it.copy(lastBackupAtEpochMs = epochMs) }
         return AppResult.Success(Unit)
     }
+
+    override suspend fun setBiometricEnabled(enabled: Boolean): AppResult<Unit> {
+        if (failNext) return AppResult.Failure(AppError.Storage)
+        _preferences.update { it.copy(biometricEnabled = enabled) }
+        return AppResult.Success(Unit)
+    }
 }
