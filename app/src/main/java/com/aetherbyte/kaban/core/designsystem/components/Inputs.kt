@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aetherbyte.kaban.R
 import com.aetherbyte.kaban.core.common.UiText
@@ -327,7 +328,7 @@ fun <T> SegmentedTypeSelector(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .height(48.dp),
+            .heightIn(min = 48.dp),
         shape = com.aetherbyte.kaban.core.designsystem.theme.PillShape,
         color = MaterialTheme.colorScheme.surfaceVariant
     ) {
@@ -353,7 +354,7 @@ fun <T> SegmentedTypeSelector(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .height(40.dp)
+                        .heightIn(min = 40.dp)
                         .clip(com.aetherbyte.kaban.core.designsystem.theme.PillShape)
                         .background(background)
                         .clickable { onSelect(option.value) },
@@ -361,7 +362,8 @@ fun <T> SegmentedTypeSelector(
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
+                        horizontalArrangement = Arrangement.Center,
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                     ) {
                         if (isSelected) {
                             Icon(
@@ -375,7 +377,9 @@ fun <T> SegmentedTypeSelector(
                         Text(
                             text = option.label,
                             style = MaterialTheme.typography.labelLarge,
-                            color = contentColor
+                            color = contentColor,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }

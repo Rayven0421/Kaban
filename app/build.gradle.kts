@@ -14,10 +14,10 @@ if (localPropertiesFile.exists()) {
     localPropertiesFile.inputStream().use { localProperties.load(it) }
 }
 
-val keystorePath = localProperties.getProperty("kaban.keystore.path")
-val keystorePassword = localProperties.getProperty("kaban.keystore.password")
-val keyAlias = localProperties.getProperty("kaban.key.alias")
-val keyPassword = localProperties.getProperty("kaban.key.password")
+val keystorePath = localProperties.getProperty("kaban.keystore.path") ?: localProperties.getProperty("KEYSTORE_PATH")
+val keystorePassword = localProperties.getProperty("kaban.keystore.password") ?: localProperties.getProperty("KEYSTORE_PASSWORD")
+val keyAlias = localProperties.getProperty("kaban.key.alias") ?: localProperties.getProperty("KEY_ALIAS")
+val keyPassword = localProperties.getProperty("kaban.key.password") ?: localProperties.getProperty("KEY_PASSWORD")
 
 val hasReleaseSigning = !keystorePath.isNullOrBlank() &&
     !keystorePassword.isNullOrBlank() &&
@@ -40,11 +40,15 @@ android {
 
     signingConfigs {
         if (hasReleaseSigning) {
+            val path = keystorePath!!
+            val storePass = keystorePassword!!
+            val alias = keyAlias!!
+            val pass = keyPassword!!
             create("release") {
-                storeFile = file(keystorePath!!)
-                storePassword = keystorePassword!!
-                keyAlias = keyAlias!!
-                keyPassword = keyPassword!!
+                storeFile = file(path)
+                storePassword = storePass
+                keyAlias = alias
+                keyPassword = pass
             }
         }
     }

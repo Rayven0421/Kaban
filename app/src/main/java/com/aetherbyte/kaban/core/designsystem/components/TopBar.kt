@@ -3,7 +3,7 @@ package com.aetherbyte.kaban.core.designsystem.components
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
@@ -21,6 +21,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aetherbyte.kaban.R
 import com.aetherbyte.kaban.core.designsystem.adaptive.LayoutWidth
@@ -54,10 +55,12 @@ fun KabanTopBar(
                     Text(
                         text = title,
                         style = titleStyle,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 },
-                modifier = Modifier.height(64.dp),
+                modifier = Modifier.heightIn(min = 64.dp),
                 navigationIcon = {
                     if (onBack != null) {
                         IconButton(onClick = onBack) {

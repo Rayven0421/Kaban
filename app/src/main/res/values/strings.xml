@@ -325,4 +325,10 @@
     <string name="backup_delete_dialog_msg">Type DELETE below to confirm that you want to delete all transactions, budgets, goals, and categories.</string>
     <string name="backup_delete_confirm_keyword">DELETE</string>
     <string name="backup_delete_success">All data deleted</string>
+
+    <!-- App Shortcuts -->
+    <string name="shortcut_add_expense_short">Add Expense</string>
+    <string name="shortcut_add_expense_long">Log a new expense</string>
+    <string name="shortcut_view_budgets_short">Budgets</string>
+    <string name="shortcut_view_budgets_long">View monthly budgets</string>
 </resources>

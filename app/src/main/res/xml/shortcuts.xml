@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="add_expense"
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher_foreground"
+        android:shortcutShortLabel="@string/shortcut_add_expense_short"
+        android:shortcutLongLabel="@string/shortcut_add_expense_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.aetherbyte.kaban"
+            android:targetClass="com.aetherbyte.kaban.MainActivity"
+            android:data="kaban://add_expense" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="view_budgets"
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher_foreground"
+        android:shortcutShortLabel="@string/shortcut_view_budgets_short"
+        android:shortcutLongLabel="@string/shortcut_view_budgets_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.aetherbyte.kaban"
+            android:targetClass="com.aetherbyte.kaban.MainActivity"
+            android:data="kaban://view_budgets" />
+    </shortcut>
+</shortcuts>

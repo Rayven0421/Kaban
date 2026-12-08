@@ -1,5 +1,6 @@
 package com.aetherbyte.kaban
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -7,7 +8,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -21,11 +25,10 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import com.aetherbyte.kaban.core.common.SnackbarController
 import com.aetherbyte.kaban.core.common.SnackbarMessage
 import com.aetherbyte.kaban.core.designsystem.theme.KabanTheme
+import com.aetherbyte.kaban.domain.model.TransactionType
 import com.aetherbyte.kaban.feature.main.MainUiState
 import com.aetherbyte.kaban.feature.main.MainViewModel
 import com.aetherbyte.kaban.feature.onboarding.OnboardingScreen
@@ -36,6 +39,7 @@ import com.aetherbyte.kaban.navigation.TopLevelDestination
 import com.aetherbyte.kaban.navigation.navigateToTab
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -45,6 +49,7 @@ class MainActivity : ComponentActivity() {
     lateinit var snackbarController: SnackbarController
 
     private val viewModel: MainViewModel by viewModels()
+    private val shortcutDataState = MutableStateFlow<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
@@ -54,8 +59,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
+        shortcutDataState.value = intent?.dataString
+
         setContent {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val shortcutData by shortcutDataState.collectAsStateWithLifecycle()
             when (val state = uiState) {
                 is MainUiState.Loading -> {
                     // Splash screen keeps on screen while Loading
@@ -70,7 +78,11 @@ class MainActivity : ComponentActivity() {
                             if (!state.onboardingCompleted) {
                                 OnboardingScreen()
                             } else {
-                                AppContent(snackbarMessages = snackbarController.messages)
+                                AppContent(
+                                    snackbarMessages = snackbarController.messages,
+                                    shortcutData = shortcutData,
+                                    onShortcutHandled = { shortcutDataState.value = null }
+                                )
                             }
                         }
                     }
@@ -78,13 +90,35 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        shortcutDataState.value = intent.dataString
+    }
 }
 
 @Composable
-private fun AppContent(snackbarMessages: Flow<SnackbarMessage>) {
+private fun AppContent(
+    snackbarMessages: Flow<SnackbarMessage>,
+    shortcutData: String? = null,
+    onShortcutHandled: () -> Unit = {}
+) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
+
+    LaunchedEffect(shortcutData) {
+        when (shortcutData) {
+            "kaban://add_expense" -> {
+                navController.navigate(Route.TransactionEditor(type = TransactionType.EXPENSE.name))
+                onShortcutHandled()
+            }
+            "kaban://view_budgets" -> {
+                navController.navigateToTab(TopLevelDestination.BUDGETS)
+                onShortcutHandled()
+            }
+        }
+    }
 
     val currentTab = remember(currentDestination) {
         TopLevelDestination.entries.firstOrNull { top ->
@@ -117,3 +151,4 @@ private fun AppContent(snackbarMessages: Flow<SnackbarMessage>) {
         }
     }
 }
+
