@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
@@ -68,6 +69,7 @@ fun MoneyField(
     focusRequester: FocusRequester? = null,
     testTag: String? = null
 ) {
+    var showCalculator by remember { mutableStateOf(false) }
     val textStyle = MaterialTheme.typography.headlineSmall.copy(
         fontFeatureSettings = "tnum"
     )
@@ -90,6 +92,14 @@ fun MoneyField(
                 style = textStyle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        },
+        trailingIcon = {
+            IconButton(onClick = { showCalculator = true }) {
+                Icon(
+                    imageVector = Icons.Default.Calculate,
+                    contentDescription = stringResource(R.string.calculator_icon_desc)
+                )
+            }
         },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         shape = MaterialTheme.shapes.medium,
@@ -120,6 +130,15 @@ fun MoneyField(
             }
         }
     )
+
+    if (showCalculator) {
+        CalculatorDialog(
+            initialValue = value,
+            currencySymbol = currency.symbol,
+            onApplyAmount = { newAmount -> onValueChange(newAmount) },
+            onDismiss = { showCalculator = false }
+        )
+    }
 }
 
 @Composable

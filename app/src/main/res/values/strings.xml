@@ -331,4 +331,11 @@
     <string name="shortcut_add_expense_long">Log a new expense</string>
     <string name="shortcut_view_budgets_short">Budgets</string>
     <string name="shortcut_view_budgets_long">View monthly budgets</string>
+
+    <!-- Calculator -->
+    <string name="calculator_title">Calculator</string>
+    <string name="calculator_apply">Apply amount</string>
+    <string name="calculator_clear">Clear</string>
+    <string name="calculator_icon_desc">Open calculator</string>
+    <string name="calculator_eval_format">= %1$s%2$s</string>
 </resources>
