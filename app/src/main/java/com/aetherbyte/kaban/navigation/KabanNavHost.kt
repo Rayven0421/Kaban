@@ -1,6 +1,8 @@
 package com.aetherbyte.kaban.navigation
 
 import android.content.ContextWrapper
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -62,7 +64,11 @@ fun KabanNavHost(
     NavHost(
         navController = navController,
         startDestination = Route.Dashboard,
-        modifier = modifier
+        modifier = modifier,
+        enterTransition = { EnterTransition.None },
+        exitTransition = { ExitTransition.None },
+        popEnterTransition = { EnterTransition.None },
+        popExitTransition = { ExitTransition.None }
     ) {
         composable<Route.Dashboard> {
             if (isHiltAvailable()) {

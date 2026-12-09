@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.filled.Close
@@ -41,33 +40,43 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.aetherbyte.kaban.R
 import java.math.BigDecimal
+import java.math.RoundingMode
 
 fun evaluateMathExpression(input: String): String {
     if (input.isBlank()) return ""
-    val cleaned = input.replace("×", "*").replace("÷", "/").replace("−", "-")
+    var cleaned = input.trim().replace("×", "*").replace("÷", "/").replace("−", "-")
+    while (cleaned.isNotEmpty() && (cleaned.last() in listOf('+', '-', '*', '/', '.'))) {
+        cleaned = cleaned.dropLast(1)
+    }
+    if (cleaned.isBlank()) return ""
     return try {
         val result = parseAndEvaluate(cleaned)
         if (result != null) {
-            val bd = BigDecimal.valueOf(result).stripTrailingZeros()
-            bd.toPlainString()
+            result.setScale(2, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
         } else {
-            input
+            ""
         }
     } catch (_: Exception) {
-        input
+        ""
     }
 }
 
-private fun parseAndEvaluate(expression: String): Double? {
+private fun parseAndEvaluate(expression: String): BigDecimal? {
     val tokens = mutableListOf<String>()
     var current = ""
-    for (char in expression) {
+    for (i in expression.indices) {
+        val char = expression[i]
         if (char in listOf('+', '-', '*', '/')) {
-            if (current.isNotEmpty()) {
-                tokens.add(current)
-                current = ""
+            val isUnaryMinus = (char == '-') && current.isEmpty() && (tokens.isEmpty() || tokens.last() in listOf("+", "-", "*", "/"))
+            if (isUnaryMinus) {
+                current += "-"
+            } else {
+                if (current.isNotEmpty()) {
+                    tokens.add(current)
+                    current = ""
+                }
+                tokens.add(char.toString())
             }
-            tokens.add(char.toString())
         } else if (char.isDigit() || char == '.') {
             current += char
         }
@@ -83,10 +92,21 @@ private fun parseAndEvaluate(expression: String): Double? {
     while (i < tokens.size) {
         val token = tokens[i]
         if (token == "*" || token == "/") {
-            val left = pass1.removeLastOrNull()?.toDoubleOrNull() ?: return null
-            val right = tokens.getOrNull(i + 1)?.toDoubleOrNull() ?: return null
-            val res = if (token == "*") left * right else if (right != 0.0) left / right else return null
-            pass1.add(res.toString())
+            val leftStr = pass1.removeLastOrNull() ?: return null
+            val left = leftStr.toBigDecimalOrNull() ?: return null
+            val rightStr = tokens.getOrNull(i + 1) ?: return null
+            val right = rightStr.toBigDecimalOrNull() ?: return null
+            val res = try {
+                if (token == "*") {
+                    left.multiply(right)
+                } else {
+                    if (right.compareTo(BigDecimal.ZERO) == 0) return null
+                    left.divide(right, 6, RoundingMode.HALF_UP)
+                }
+            } catch (_: Exception) {
+                return null
+            }
+            pass1.add(res.toPlainString())
             i += 2
         } else {
             pass1.add(token)
@@ -95,16 +115,64 @@ private fun parseAndEvaluate(expression: String): Double? {
     }
 
     if (pass1.isEmpty()) return null
-    var total = pass1[0].toDoubleOrNull() ?: return null
+    var total = pass1[0].toBigDecimalOrNull() ?: return null
     var j = 1
     while (j < pass1.size - 1) {
         val op = pass1[j]
-        val nextVal = pass1[j + 1].toDoubleOrNull() ?: return null
-        if (op == "+") total += nextVal
-        else if (op == "-") total -= nextVal
+        val nextVal = pass1[j + 1].toBigDecimalOrNull() ?: return null
+        total = when (op) {
+            "+" -> total.add(nextVal)
+            "-" -> total.subtract(nextVal)
+            else -> return null
+        }
         j += 2
     }
     return total
+}
+
+internal fun appendDigit(currentFormula: String, digit: String): String {
+    if (currentFormula == "0") return digit
+    val lastOpIndex = currentFormula.indexOfLast { it in listOf('+', '−', '×', '÷') }
+    val currentSegment = if (lastOpIndex == -1) currentFormula else currentFormula.substring(lastOpIndex + 1)
+    if (currentSegment == "0") {
+        return currentFormula.dropLast(1) + digit
+    }
+    return currentFormula + digit
+}
+
+internal fun appendDot(currentFormula: String): String {
+    if (currentFormula.isEmpty()) return "0."
+    val lastChar = currentFormula.last()
+    if (lastChar in listOf('+', '−', '×', '÷')) {
+        return "${currentFormula}0."
+    }
+    val lastOpIndex = currentFormula.indexOfLast { it in listOf('+', '−', '×', '÷') }
+    val currentSegment = if (lastOpIndex == -1) currentFormula else currentFormula.substring(lastOpIndex + 1)
+    if (currentSegment.contains('.')) {
+        return currentFormula
+    }
+    return "$currentFormula."
+}
+
+internal fun appendOperator(currentFormula: String, op: String): String {
+    if (currentFormula.isEmpty()) {
+        return if (op == "−") "−" else currentFormula
+    }
+    var cleaned = currentFormula
+    if (cleaned.endsWith('.')) {
+        cleaned = cleaned.dropLast(1)
+    }
+    if (cleaned.isEmpty()) {
+        return if (op == "−") "−" else ""
+    }
+    val lastChar = cleaned.last()
+    if (lastChar in listOf('+', '−', '×', '÷')) {
+        if ((lastChar == '×' || lastChar == '÷') && op == "−") {
+            return cleaned + op
+        }
+        return cleaned.dropLast(1) + op
+    }
+    return cleaned + op
 }
 
 @Composable
@@ -116,6 +184,18 @@ fun CalculatorDialog(
 ) {
     var formula by remember { mutableStateOf(initialValue) }
     val evaluatedValue = remember(formula) { evaluateMathExpression(formula) }
+    val showPreview = remember(evaluatedValue, formula) {
+        if (evaluatedValue.isEmpty()) false
+        else {
+            val formulaBd = formula.toBigDecimalOrNull()
+            val evalBd = evaluatedValue.toBigDecimalOrNull()
+            if (formulaBd != null && evalBd != null) {
+                formulaBd.compareTo(evalBd) != 0
+            } else {
+                evaluatedValue != formula
+            }
+        }
+    }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -181,7 +261,7 @@ fun CalculatorDialog(
                                 textAlign = TextAlign.End,
                                 maxLines = 1
                             )
-                            if (evaluatedValue.isNotEmpty() && evaluatedValue != formula) {
+                            if (showPreview) {
                                 Text(
                                     text = stringResource(R.string.calculator_eval_format, currencySymbol, evaluatedValue),
                                     style = MaterialTheme.typography.titleMedium,
@@ -220,7 +300,8 @@ fun CalculatorDialog(
                                                 val res = evaluateMathExpression(formula)
                                                 if (res.isNotEmpty()) formula = res
                                             }
-                                            else -> formula += btn
+                                            "÷", "×", "−", "+" -> formula = appendOperator(formula, btn)
+                                            else -> formula = appendDigit(formula, btn)
                                         }
                                     }
                                 )
@@ -239,17 +320,19 @@ fun CalculatorDialog(
                         KeypadButton(
                             text = zeroKey,
                             modifier = Modifier.weight(1f),
-                            onClick = { formula += zeroKey }
+                            onClick = { formula = appendDigit(formula, zeroKey) }
                         )
                         KeypadButton(
                             text = dotKey,
                             modifier = Modifier.weight(1f),
-                            onClick = { formula += dotKey }
+                            onClick = { formula = appendDot(formula) }
                         )
                         Button(
                             onClick = {
-                                val finalRes = if (evaluatedValue.isNotEmpty()) evaluatedValue else formula
-                                onApplyAmount(finalRes)
+                                val evaluated = evaluateMathExpression(formula)
+                                if (evaluated.isNotEmpty()) {
+                                    onApplyAmount(evaluated)
+                                }
                                 onDismiss()
                             },
                             modifier = Modifier
