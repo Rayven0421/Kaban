@@ -38,6 +38,7 @@ class DatabaseCallback @Inject constructor(
                     put("sort_order", entity.sortOrder)
                     put("created_at", entity.createdAt)
                     put("updated_at", entity.updatedAt)
+                    put("sync_pending", if (entity.syncPending) 1 else 0)
                 }
                 db.insert("categories", SQLiteDatabase.CONFLICT_REPLACE, cv)
             }

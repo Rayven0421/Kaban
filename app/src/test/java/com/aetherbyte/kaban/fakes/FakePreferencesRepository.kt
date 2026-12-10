@@ -17,12 +17,7 @@ class FakePreferencesRepository(
     private val _preferences = MutableStateFlow(initialPreferences)
     var failNext = false
 
-    override val preferences: Flow<UserPreferences> = flow {
-        if (failNext) {
-            throw IllegalStateException("Fake Preferences Error")
-        }
-        _preferences.collect { emit(it) }
-    }
+    override val preferences: Flow<UserPreferences> = _preferences
 
     override suspend fun setThemeMode(mode: ThemeMode): AppResult<Unit> {
         if (failNext) return AppResult.Failure(AppError.Storage)
@@ -53,4 +48,18 @@ class FakePreferencesRepository(
         _preferences.update { it.copy(biometricEnabled = enabled) }
         return AppResult.Success(Unit)
     }
+
+    override suspend fun setDisplayName(name: String?): AppResult<Unit> {
+        if (failNext) return AppResult.Failure(AppError.Storage)
+        _preferences.update { it.copy(displayName = name?.trim()?.takeIf { it.isNotBlank() }) }
+        return AppResult.Success(Unit)
+    }
+
+    override suspend fun setWelcomeSeen(seen: Boolean): AppResult<Unit> {
+        if (failNext) return AppResult.Failure(AppError.Storage)
+        _preferences.update { it.copy(welcomeSeen = seen) }
+        return AppResult.Success(Unit)
+    }
+
+    override suspend fun deviceId(): String = "fake_device_id_123"
 }

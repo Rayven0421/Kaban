@@ -52,6 +52,7 @@ fun KabanScaffold(
     onOpenMore: () -> Unit,
     snackbarMessages: Flow<SnackbarMessage>,
     modifier: Modifier = Modifier,
+    showNavigation: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val layout = rememberKabanLayout()
@@ -60,7 +61,7 @@ fun KabanScaffold(
     val context = LocalContext.current
 
     val navBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val bottomChromePadding = if (layout.navigationStyle == NavigationStyle.FLOATING_BAR) {
+    val bottomChromePadding = if (showNavigation && layout.navigationStyle == NavigationStyle.FLOATING_BAR) {
         88.dp + navBarInset
     } else {
         16.dp + navBarInset
@@ -93,81 +94,84 @@ fun KabanScaffold(
         LocalChromeBottomPadding provides bottomChromePadding
     ) {
         Box(modifier = modifier.fillMaxSize()) {
-            when (layout.navigationStyle) {
-                NavigationStyle.FLOATING_BAR -> {
-                    Box(modifier = Modifier.fillMaxSize()) {
-                        content()
-                    }
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(bottom = 12.dp + navBarInset)
-                            .padding(horizontal = layout.screenMarginDp.dp)
-                    ) {
-                        KabanFloatingNavBar(
-                            selected = currentTab,
-                            onSelect = onSelectTab,
-                            onAdd = onAdd
-                        )
-                    }
-                    SnackbarHost(
-                        hostState = snackbarHostState,
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(bottom = bottomChromePadding)
-                            .padding(horizontal = layout.screenMarginDp.dp),
-                        snackbar = { snackbarData ->
-                            KabanSnackbar(snackbarData = snackbarData)
-                        }
-                    )
+            if (!showNavigation) {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    content()
                 }
-                NavigationStyle.RAIL -> {
-                    Row(modifier = Modifier.fillMaxSize()) {
-                        KabanNavigationRail(
-                            selected = currentTab,
-                            onSelect = onSelectTab,
-                            onAdd = onAdd
-                        )
-                        Box(modifier = Modifier.weight(1f)) {
+            } else {
+                when (layout.navigationStyle) {
+                    NavigationStyle.FLOATING_BAR -> {
+                        Box(modifier = Modifier.fillMaxSize()) {
                             content()
                         }
-                    }
-                    SnackbarHost(
-                        hostState = snackbarHostState,
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(start = 96.dp, bottom = 16.dp + navBarInset)
-                            .padding(horizontal = layout.screenMarginDp.dp),
-                        snackbar = { snackbarData ->
-                            KabanSnackbar(snackbarData = snackbarData)
-                        }
-                    )
-                }
-                NavigationStyle.SIDEBAR -> {
-                    Row(modifier = Modifier.fillMaxSize()) {
-                        KabanSidebar(
-                            selected = currentTab,
-                            onSelect = onSelectTab,
-                            onAdd = onAdd,
-                            expanded = sidebarExpanded,
-                            onToggleExpanded = { sidebarExpanded = !sidebarExpanded }
-                        )
-                        Box(modifier = Modifier.weight(1f)) {
-                            content()
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(bottom = 12.dp + navBarInset)
+                                .padding(horizontal = layout.screenMarginDp.dp)
+                        ) {
+                            KabanFloatingNavBar(
+                                selected = currentTab,
+                                onSelect = onSelectTab,
+                                onAdd = onAdd
+                            )
                         }
                     }
-                    SnackbarHost(
-                        hostState = snackbarHostState,
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(start = if (sidebarExpanded) 256.dp else 96.dp, bottom = 16.dp + navBarInset)
-                            .padding(horizontal = layout.screenMarginDp.dp),
-                        snackbar = { snackbarData ->
-                            KabanSnackbar(snackbarData = snackbarData)
+                    NavigationStyle.RAIL -> {
+                        Row(modifier = Modifier.fillMaxSize()) {
+                            KabanNavigationRail(
+                                selected = currentTab,
+                                onSelect = onSelectTab,
+                                onAdd = onAdd
+                            )
+                            Box(modifier = Modifier.weight(1f)) {
+                                content()
+                            }
                         }
-                    )
+                    }
+                    NavigationStyle.SIDEBAR -> {
+                        Row(modifier = Modifier.fillMaxSize()) {
+                            KabanSidebar(
+                                selected = currentTab,
+                                onSelect = onSelectTab,
+                                onAdd = onAdd,
+                                expanded = sidebarExpanded,
+                                onToggleExpanded = { sidebarExpanded = !sidebarExpanded }
+                            )
+                            Box(modifier = Modifier.weight(1f)) {
+                                content()
+                            }
+                        }
+                    }
                 }
             }
+
+            val snackbarModifier = when {
+                !showNavigation -> Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = bottomChromePadding)
+                    .padding(horizontal = layout.screenMarginDp.dp)
+                layout.navigationStyle == NavigationStyle.FLOATING_BAR -> Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = bottomChromePadding)
+                    .padding(horizontal = layout.screenMarginDp.dp)
+                layout.navigationStyle == NavigationStyle.RAIL -> Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = 96.dp, bottom = 16.dp + navBarInset)
+                    .padding(horizontal = layout.screenMarginDp.dp)
+                else -> Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = if (sidebarExpanded) 256.dp else 96.dp, bottom = 16.dp + navBarInset)
+                    .padding(horizontal = layout.screenMarginDp.dp)
+            }
+
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = snackbarModifier,
+                snackbar = { snackbarData ->
+                    KabanSnackbar(snackbarData = snackbarData)
+                }
+            )
         }
     }
 }

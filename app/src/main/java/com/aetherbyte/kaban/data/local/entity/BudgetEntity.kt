@@ -20,7 +20,8 @@ import java.time.LocalDate
     ],
     indices = [
         Index(value = ["category_id"], name = "idx_budgets_category"),
-        Index(value = ["start_date", "end_date"], name = "idx_budgets_dates")
+        Index(value = ["start_date", "end_date"], name = "idx_budgets_dates"),
+        Index(value = ["sync_pending"], name = "idx_budgets_sync")
     ]
 )
 data class BudgetEntity(
@@ -39,5 +40,7 @@ data class BudgetEntity(
     @ColumnInfo(name = "created_at")
     val createdAt: Long,
     @ColumnInfo(name = "updated_at")
-    val updatedAt: Long
+    val updatedAt: Long,
+    @ColumnInfo(name = "sync_pending")
+    val syncPending: Boolean = true
 )

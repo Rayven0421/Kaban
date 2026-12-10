@@ -4,6 +4,8 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -21,9 +23,23 @@ class MigrationTest {
     )
 
     @Test
-    fun migrate1To1() {
-        val db = helper.createDatabase(TEST_DB, 1)
+    fun migrate1To3() {
+        var db = helper.createDatabase(TEST_DB, 1)
+        db.execSQL(
+            "INSERT INTO categories (id, name, kind, color_argb, icon_key, system_key, is_archived, sort_order, created_at, updated_at) " +
+                    "VALUES ('cat_1', 'Food', 'EXPENSE', -1, 'food', NULL, 0, 1, 1000, 1000)"
+        )
         db.close()
-        helper.runMigrationsAndValidate(TEST_DB, 1, true)
+
+        db = helper.runMigrationsAndValidate(TEST_DB, 3, true, KabanDatabase.MIGRATION_1_3)
+
+        val cursor = db.query("SELECT sync_pending FROM categories WHERE id = 'cat_1'")
+        assertTrue(cursor.moveToFirst())
+        assertEquals(1, cursor.getInt(0))
+        cursor.close()
+
+        val tableCursor = db.query("SELECT name FROM sqlite_master WHERE type='table' AND name='pending_deletions'")
+        assertTrue(tableCursor.moveToFirst())
+        tableCursor.close()
     }
 }

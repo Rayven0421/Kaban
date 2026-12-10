@@ -1,13 +1,17 @@
 package com.aetherbyte.kaban.data.repository
 
+import androidx.room.withTransaction
 import com.aetherbyte.kaban.core.common.AppError
 import com.aetherbyte.kaban.core.common.AppResult
 import com.aetherbyte.kaban.core.common.ValidationError
 import com.aetherbyte.kaban.core.common.ValidationField
 import com.aetherbyte.kaban.core.common.ValidationIssue
 import com.aetherbyte.kaban.core.common.safeCall
+import com.aetherbyte.kaban.data.local.KabanDatabase
+import com.aetherbyte.kaban.data.local.dao.PendingDeletionDao
 import com.aetherbyte.kaban.data.local.dao.SavingsGoalDao
 import com.aetherbyte.kaban.data.local.dao.TransactionDao
+import com.aetherbyte.kaban.data.local.entity.PendingDeletionEntity
 import com.aetherbyte.kaban.data.local.entity.SavingsGoalEntity
 import com.aetherbyte.kaban.data.mapper.toDomain
 import com.aetherbyte.kaban.domain.calc.GoalCalculator
@@ -27,8 +31,10 @@ import java.util.UUID
 import javax.inject.Inject
 
 class SavingsRepositoryImpl @Inject constructor(
+    private val database: KabanDatabase,
     private val savingsGoalDao: SavingsGoalDao,
     private val transactionDao: TransactionDao,
+    private val pendingDeletionDao: PendingDeletionDao,
     private val preferencesRepository: PreferencesRepository,
     private val validator: GoalValidator,
     private val calculator: GoalCalculator,
@@ -102,7 +108,8 @@ class SavingsRepositoryImpl @Inject constructor(
                 iconKey = input.iconKey,
                 isArchived = false,
                 createdAt = now,
-                updatedAt = now
+                updatedAt = now,
+                syncPending = true
             )
             savingsGoalDao.insert(entity)
             entity.toDomain()
@@ -140,7 +147,8 @@ class SavingsRepositoryImpl @Inject constructor(
                 description = input.description?.trim()?.ifEmpty { null },
                 colorArgb = input.colorArgb,
                 iconKey = input.iconKey,
-                updatedAt = now
+                updatedAt = now,
+                syncPending = true
             )
             savingsGoalDao.update(updated)
             updated.toDomain()
@@ -155,7 +163,8 @@ class SavingsRepositoryImpl @Inject constructor(
             if (existing.isArchived != archived) {
                 val updated = existing.copy(
                     isArchived = archived,
-                    updatedAt = clock.millis()
+                    updatedAt = clock.millis(),
+                    syncPending = true
                 )
                 savingsGoalDao.update(updated)
             }
@@ -167,8 +176,16 @@ class SavingsRepositoryImpl @Inject constructor(
             return AppResult.Failure(AppError.NotFound)
         }
 
+        val now = clock.millis()
         return safeCall {
-            savingsGoalDao.deleteById(id)
+            database.withTransaction {
+                val txIds = transactionDao.getTransactionIdsForGoal(id)
+                savingsGoalDao.deleteById(id)
+                pendingDeletionDao.insert(PendingDeletionEntity("GOAL", id, now))
+                for (txId in txIds) {
+                    pendingDeletionDao.insert(PendingDeletionEntity("TRANSACTION", txId, now))
+                }
+            }
         }
     }
 }

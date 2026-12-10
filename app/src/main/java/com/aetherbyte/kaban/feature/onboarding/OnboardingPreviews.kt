@@ -27,6 +27,7 @@ private fun OnboardingCompactDarkPreview() {
                         currency = SupportedCurrencies.default,
                         amountText = "5000.00"
                     ),
+                    onNameChange = {},
                     onCurrencyChange = {},
                     onAmountChange = {},
                     onGetStarted = {},
@@ -50,6 +51,7 @@ private fun OnboardingMediumLightPreview() {
                         amountText = "1e5",
                         issue = ValidationIssue(ValidationField.AMOUNT, ValidationError.AMOUNT_INVALID_FORMAT)
                     ),
+                    onNameChange = {},
                     onCurrencyChange = {},
                     onAmountChange = {},
                     onGetStarted = {},

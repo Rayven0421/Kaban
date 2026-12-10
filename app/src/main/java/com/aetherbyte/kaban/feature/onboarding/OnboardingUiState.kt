@@ -8,7 +8,8 @@ import com.aetherbyte.kaban.domain.money.SupportedCurrencies
 data class OnboardingUiState(
     val currency: CurrencyInfo = SupportedCurrencies.default,
     val amountText: String = "",
+    val name: String = "",
     val issue: ValidationIssue? = null,
     val isSaving: Boolean = false,
-    val generalError: UiText? = null
+    val generalError: UiText? = null,
 )

@@ -12,8 +12,10 @@ import com.aetherbyte.kaban.core.common.AppResult
 import com.aetherbyte.kaban.core.common.ConflictReason
 import com.aetherbyte.kaban.data.local.KabanDatabase
 import com.aetherbyte.kaban.data.local.dao.CategoryDao
+import com.aetherbyte.kaban.data.local.dao.PendingDeletionDao
 import com.aetherbyte.kaban.data.local.dao.SavingsGoalDao
 import com.aetherbyte.kaban.data.local.dao.TransactionDao
+import com.aetherbyte.kaban.data.local.entity.PendingDeletionEntity
 import com.aetherbyte.kaban.data.local.entity.TransactionEntity
 import com.aetherbyte.kaban.data.mapper.toDomain
 import com.aetherbyte.kaban.data.mapper.toEntity
@@ -48,6 +50,7 @@ class TransactionRepositoryImpl @Inject constructor(
     private val transactionDao: TransactionDao,
     private val categoryDao: CategoryDao,
     goalDao: SavingsGoalDao,
+    private val pendingDeletionDao: PendingDeletionDao,
     private val preferencesRepository: PreferencesRepository,
     private val validator: TransactionValidator,
     private val clock: Clock
@@ -123,9 +126,14 @@ class TransactionRepositoryImpl @Inject constructor(
             return validationResult
         }
 
+        val rowId = input.id ?: UUID.randomUUID().toString()
+        if (input.id != null && transactionDao.getById(input.id) != null) {
+            return AppResult.Failure(AppError.Storage)
+        }
+
         val now = clock.millis()
         val entity = TransactionEntity(
-            id = UUID.randomUUID().toString(),
+            id = rowId,
             type = input.type,
             amountMinor = input.amountMinor!!,
             occurredOn = input.date!!,
@@ -134,7 +142,8 @@ class TransactionRepositoryImpl @Inject constructor(
             description = input.description,
             note = input.note,
             createdAt = now,
-            updatedAt = now
+            updatedAt = now,
+            syncPending = true
         )
 
         val result = safeCallWithSavingsCheck(listOf(input.goalId)) {
@@ -166,7 +175,8 @@ class TransactionRepositoryImpl @Inject constructor(
             goalId = input.goalId,
             description = input.description,
             note = input.note,
-            updatedAt = now
+            updatedAt = now,
+            syncPending = true
         )
 
         val result = safeCallWithSavingsCheck(listOf(existing.goalId, input.goalId)) {
@@ -184,8 +194,12 @@ class TransactionRepositoryImpl @Inject constructor(
         val existing = transactionDao.getById(id)
             ?: return AppResult.Failure(AppError.NotFound)
 
+        val now = clock.millis()
         val result = safeCallWithSavingsCheck(listOf(existing.goalId)) {
-            transactionDao.deleteById(id)
+            database.withTransaction {
+                transactionDao.deleteById(id)
+                pendingDeletionDao.insert(PendingDeletionEntity("TRANSACTION", id, now))
+            }
             existing
         }
 
@@ -196,7 +210,7 @@ class TransactionRepositoryImpl @Inject constructor(
     }
 
     override suspend fun restore(transaction: Transaction): AppResult<Unit> {
-        val entity = transaction.toEntity()
+        val entity = transaction.toEntity(syncPending = true)
         val result = safeCallWithSavingsCheck(listOf(transaction.goalId)) {
             transactionDao.insert(entity)
         }

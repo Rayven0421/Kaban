@@ -68,6 +68,14 @@ sealed interface Route {
 
     @Serializable
     data object About : Route
+
+    @Serializable
+    data object Account : Route
+
+    @Serializable
+    data class EmailAuth(
+        val mode: String? = null
+    ) : Route
 }
 
 fun Route.Transactions.initialTypeOrNull(): TransactionType? =

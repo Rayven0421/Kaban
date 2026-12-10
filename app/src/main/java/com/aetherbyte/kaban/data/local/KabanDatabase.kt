@@ -3,12 +3,16 @@ package com.aetherbyte.kaban.data.local
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.aetherbyte.kaban.data.local.dao.BudgetDao
 import com.aetherbyte.kaban.data.local.dao.CategoryDao
+import com.aetherbyte.kaban.data.local.dao.PendingDeletionDao
 import com.aetherbyte.kaban.data.local.dao.SavingsGoalDao
 import com.aetherbyte.kaban.data.local.dao.TransactionDao
 import com.aetherbyte.kaban.data.local.entity.BudgetEntity
 import com.aetherbyte.kaban.data.local.entity.CategoryEntity
+import com.aetherbyte.kaban.data.local.entity.PendingDeletionEntity
 import com.aetherbyte.kaban.data.local.entity.SavingsGoalEntity
 import com.aetherbyte.kaban.data.local.entity.TransactionEntity
 
@@ -17,9 +21,10 @@ import com.aetherbyte.kaban.data.local.entity.TransactionEntity
         CategoryEntity::class,
         TransactionEntity::class,
         BudgetEntity::class,
-        SavingsGoalEntity::class
+        SavingsGoalEntity::class,
+        PendingDeletionEntity::class
     ],
-    version = 1,
+    version = 3,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -28,4 +33,31 @@ abstract class KabanDatabase : RoomDatabase() {
     abstract fun savingsGoalDao(): SavingsGoalDao
     abstract fun transactionDao(): TransactionDao
     abstract fun budgetDao(): BudgetDao
+    abstract fun pendingDeletionDao(): PendingDeletionDao
+
+    companion object {
+        val MIGRATION_1_3 = object : Migration(1, 3) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE categories ADD COLUMN sync_pending INTEGER NOT NULL DEFAULT 1")
+                database.execSQL("CREATE INDEX IF NOT EXISTS idx_categories_sync ON categories(sync_pending)")
+
+                database.execSQL("ALTER TABLE transactions ADD COLUMN sync_pending INTEGER NOT NULL DEFAULT 1")
+                database.execSQL("CREATE INDEX IF NOT EXISTS idx_transactions_sync ON transactions(sync_pending)")
+
+                database.execSQL("ALTER TABLE budgets ADD COLUMN sync_pending INTEGER NOT NULL DEFAULT 1")
+                database.execSQL("CREATE INDEX IF NOT EXISTS idx_budgets_sync ON budgets(sync_pending)")
+
+                database.execSQL("ALTER TABLE savings_goals ADD COLUMN sync_pending INTEGER NOT NULL DEFAULT 1")
+                database.execSQL("CREATE INDEX IF NOT EXISTS idx_goals_sync ON savings_goals(sync_pending)")
+
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS pending_deletions (" +
+                            "entity_type TEXT NOT NULL, " +
+                            "entity_id TEXT NOT NULL, " +
+                            "deleted_at INTEGER NOT NULL, " +
+                            "PRIMARY KEY(entity_type, entity_id))"
+                )
+            }
+        }
+    }
 }

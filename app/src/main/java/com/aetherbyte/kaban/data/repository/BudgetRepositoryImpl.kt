@@ -9,9 +9,11 @@ import com.aetherbyte.kaban.core.common.ConflictReason
 import com.aetherbyte.kaban.data.local.KabanDatabase
 import com.aetherbyte.kaban.data.local.dao.BudgetDao
 import com.aetherbyte.kaban.data.local.dao.CategoryDao
+import com.aetherbyte.kaban.data.local.dao.PendingDeletionDao
 import com.aetherbyte.kaban.data.local.dao.TransactionDao
 import com.aetherbyte.kaban.data.local.entity.BudgetEntity
 import com.aetherbyte.kaban.data.local.entity.CategoryEntity
+import com.aetherbyte.kaban.data.local.entity.PendingDeletionEntity
 import com.aetherbyte.kaban.data.mapper.toDomain
 import com.aetherbyte.kaban.domain.calc.BudgetCalculator
 import com.aetherbyte.kaban.domain.calc.PeriodResolver
@@ -44,6 +46,7 @@ class BudgetRepositoryImpl @Inject constructor(
     private val budgetDao: BudgetDao,
     private val transactionDao: TransactionDao,
     private val categoryDao: CategoryDao,
+    private val pendingDeletionDao: PendingDeletionDao,
     private val preferencesRepository: PreferencesRepository,
     private val validator: BudgetValidator,
     private val calculator: BudgetCalculator,
@@ -150,7 +153,8 @@ class BudgetRepositoryImpl @Inject constructor(
                 startDate = startDate,
                 endDate = endDate,
                 createdAt = now,
-                updatedAt = now
+                updatedAt = now,
+                syncPending = true
             )
             budgetDao.insert(entity)
             entity.toDomain()
@@ -173,14 +177,16 @@ class BudgetRepositoryImpl @Inject constructor(
                 if (effectiveMonth <= startMonth) {
                     val updated = existing.copy(
                         amountMinor = newAmountMinor,
-                        updatedAt = now
+                        updatedAt = now,
+                        syncPending = true
                     )
                     budgetDao.update(updated)
                 } else {
                     val prevMonthEnd = effectiveMonth.minusMonths(1).atEndOfMonth()
                     val oldUpdated = existing.copy(
                         endDate = prevMonthEnd,
-                        updatedAt = now
+                        updatedAt = now,
+                        syncPending = true
                     )
                     budgetDao.update(oldUpdated)
 
@@ -192,7 +198,8 @@ class BudgetRepositoryImpl @Inject constructor(
                         startDate = effectiveMonth.atDay(1),
                         endDate = existing.endDate,
                         createdAt = now,
-                        updatedAt = now
+                        updatedAt = now,
+                        syncPending = true
                     )
                     budgetDao.insert(newEntity)
                 }
@@ -220,7 +227,8 @@ class BudgetRepositoryImpl @Inject constructor(
                 amountMinor = input.amountMinor ?: existing.amountMinor,
                 startDate = input.startDate ?: existing.startDate,
                 endDate = input.endDate ?: existing.endDate,
-                updatedAt = now
+                updatedAt = now,
+                syncPending = true
             )
             budgetDao.update(updated)
             updated.toDomain()
@@ -242,11 +250,13 @@ class BudgetRepositoryImpl @Inject constructor(
             database.withTransaction {
                 if (fromMonth <= startMonth) {
                     budgetDao.deleteById(id)
+                    pendingDeletionDao.insert(PendingDeletionEntity("BUDGET", id, now))
                 } else {
                     val prevMonthEnd = fromMonth.minusMonths(1).atEndOfMonth()
                     val updated = existing.copy(
                         endDate = prevMonthEnd,
-                        updatedAt = now
+                        updatedAt = now,
+                        syncPending = true
                     )
                     budgetDao.update(updated)
                 }
@@ -258,8 +268,12 @@ class BudgetRepositoryImpl @Inject constructor(
         budgetDao.getById(id)
             ?: return AppResult.Failure(AppError.NotFound)
 
+        val now = clock.millis()
         return safeCall {
-            budgetDao.deleteById(id)
+            database.withTransaction {
+                budgetDao.deleteById(id)
+                pendingDeletionDao.insert(PendingDeletionEntity("BUDGET", id, now))
+            }
         }
     }
 }

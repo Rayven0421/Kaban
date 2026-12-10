@@ -12,8 +12,10 @@ import com.aetherbyte.kaban.domain.model.ThemeMode
 import com.aetherbyte.kaban.domain.model.UserPreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.io.IOException
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -27,6 +29,9 @@ class PreferencesDataSource @Inject constructor(
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val LAST_BACKUP_AT = longPreferencesKey("last_backup_at")
         val BIOMETRIC_ENABLED = booleanPreferencesKey("biometric_enabled")
+        val DISPLAY_NAME = stringPreferencesKey("display_name")
+        val WELCOME_SEEN = booleanPreferencesKey("welcome_seen")
+        val DEVICE_ID = stringPreferencesKey("device_id")
     }
 
     val preferences: Flow<UserPreferences> = dataStore.data
@@ -48,13 +53,17 @@ class PreferencesDataSource @Inject constructor(
             val onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false
             val lastBackupAt = prefs[Keys.LAST_BACKUP_AT]
             val biometricEnabled = prefs[Keys.BIOMETRIC_ENABLED] ?: false
+            val displayName = prefs[Keys.DISPLAY_NAME]
+            val welcomeSeen = prefs[Keys.WELCOME_SEEN] ?: false
 
             UserPreferences(
                 themeMode = themeMode,
                 currencyCode = currencyCode,
                 onboardingCompleted = onboardingCompleted,
                 lastBackupAtEpochMs = lastBackupAt,
-                biometricEnabled = biometricEnabled
+                biometricEnabled = biometricEnabled,
+                displayName = displayName,
+                welcomeSeen = welcomeSeen
             )
         }
 
@@ -86,5 +95,35 @@ class PreferencesDataSource @Inject constructor(
         dataStore.edit { prefs ->
             prefs[Keys.BIOMETRIC_ENABLED] = enabled
         }
+    }
+
+    suspend fun setDisplayName(name: String?) {
+        dataStore.edit { prefs ->
+            val trimmed = name?.trim()
+            if (trimmed.isNullOrBlank()) {
+                prefs.remove(Keys.DISPLAY_NAME)
+            } else {
+                prefs[Keys.DISPLAY_NAME] = trimmed
+            }
+        }
+    }
+
+    suspend fun setWelcomeSeen(seen: Boolean = true) {
+        dataStore.edit { prefs ->
+            prefs[Keys.WELCOME_SEEN] = seen
+        }
+    }
+
+    suspend fun deviceId(): String {
+        val prefs = dataStore.data.first()
+        val existing = prefs[Keys.DEVICE_ID]
+        if (!existing.isNullOrBlank()) {
+            return existing
+        }
+        val newId = UUID.randomUUID().toString()
+        dataStore.edit { mutablePrefs ->
+            mutablePrefs[Keys.DEVICE_ID] = newId
+        }
+        return newId
     }
 }

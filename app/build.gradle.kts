@@ -8,6 +8,10 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+if (file("google-services.json").exists()) {
+    pluginManager.apply("com.google.gms.google-services")
+}
+
 val localProperties = Properties()
 val localPropertiesFile = rootProject.file("local.properties")
 if (localPropertiesFile.exists()) {
@@ -124,6 +128,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.process)
 
     // Compose
     implementation(platform(libs.androidx.compose.bom))
@@ -138,10 +143,13 @@ dependencies {
     // Navigation
     implementation(libs.androidx.navigation.compose)
 
-    // Hilt
+    // Hilt & WorkManager
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.hilt.work)
+    ksp(libs.androidx.hilt.compiler)
+    implementation(libs.androidx.work.runtime.ktx)
 
     // Persistence & Room
     implementation(libs.androidx.room.runtime)
@@ -155,6 +163,16 @@ dependencies {
     implementation(libs.androidx.biometric)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
+
+    // Cloud & Firebase (Phase 12)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.googleid)
+    implementation(libs.facebook.login)
+    implementation(libs.kotlinx.coroutines.play.services)
 
     // Unit tests
     testImplementation(libs.junit)
@@ -261,9 +279,23 @@ tasks.register("verifyRules") {
             if (hardcodedTextRegex.containsMatchIn(line)) "10" else null
         }
 
-        // VR-11: src/main -> java.net., okhttp, retrofit, firebase, HttpURLConnection
-        scanFiles(srcMainDir, { true }) { _, _, line ->
-            if (line.contains("java.net.") || line.contains("okhttp") || line.contains("retrofit") || line.contains("firebase", ignoreCase = true) || line.contains("HttpURLConnection")) "11" else null
+        // VR-11: okhttp, retrofit, HttpURLConnection anywhere;
+        // and outside data/cloud/, feature/account/, di/: java.net., com.google.firebase, com.google.android.gms, androidx.credentials, com.google.android.libraries.identity, com.facebook
+        scanFiles(srcMainDir, { file -> file.name != "AndroidManifest.xml" }) { file, _, line ->
+            val path = file.absolutePath.replace('\\', '/')
+            if (line.contains("okhttp") || line.contains("retrofit") || line.contains("HttpURLConnection")) {
+                "11"
+            } else if (!path.contains("/data/cloud/") && !path.contains("/feature/account/") && !path.contains("/di/")) {
+                if (line.contains("java.net.") ||
+                    line.contains("com.google.firebase") ||
+                    line.contains("com.google.android.gms") ||
+                    line.contains("androidx.credentials") ||
+                    line.contains("com.google.android.libraries.identity") ||
+                    line.contains("com.facebook")
+                ) {
+                    "11"
+                } else null
+            } else null
         }
 
         // VR-12: feature -> raw breakpoints widthDp, maxWidth, screenWidthDp <, >, <=, >= numbers
@@ -274,13 +306,20 @@ tasks.register("verifyRules") {
             if (breakpointRegex.containsMatchIn(line)) "12" else null
         }
 
-        // VR-13: AndroidManifest.xml -> android.permission.INTERNET
+        // VR-13: AndroidManifest.xml must not declare android.permission.INTERNET; .gitignore must contain google-services.json
         val manifestFile = File(srcMainDir, "AndroidManifest.xml")
         if (manifestFile.exists()) {
             manifestFile.readLines().forEachIndexed { index, line ->
                 if (line.contains("android.permission.INTERNET")) {
                     violations.add("VR-13 ${manifestFile.absolutePath}:${index + 1}: $line")
                 }
+            }
+        }
+        val gitignoreFile = project.rootProject.file(".gitignore")
+        if (gitignoreFile.exists()) {
+            val hasGoogleServices = gitignoreFile.readLines().any { it.trim().contains("google-services.json") }
+            if (!hasGoogleServices) {
+                violations.add("VR-13 ${gitignoreFile.absolutePath}:1: .gitignore must contain google-services.json")
             }
         }
 

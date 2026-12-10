@@ -18,7 +18,8 @@ Then **inspect the actual project files** you will touch. Do not assume they mat
 * Implement **only the current task**. Do not start the next one.
 * Change **only the files listed in the task** (plus string resources it needs). If another file must change, **stop and report** instead of changing it.
 * Keep the project compiling after every task. Do not leave half-finished code, commented-out blocks, or TODOs that break the build.
-* Phase 10 tasks (journal) and anything about cloud/Firebase are **off limits** unless the owner says otherwise in writing.
+* Phase 10 tasks (journal) are **off limits** unless the owner says otherwise in writing. Cloud, Firebase and sign-in work is allowed **only** in Phase 12–13 tasks.
+* Phase 8B (Archive) is done **before** P8-T02. Before any Phase 13 task, read `docs/DATABASE.md` §15 completely.
 
 ## 3. Architecture and design rules (enforced by `./gradlew verifyRules`)
 
@@ -30,7 +31,9 @@ Then **inspect the actual project files** you will touch. Do not assume they mat
 * UI: all text in `strings.xml`; colours only from the theme (hex literals only in the files allowed by `verifyRules`); spacing/shapes from `KabanSpacing`/`KabanShapes`; reuse components from the catalogue in `docs/DESIGN_SYSTEM.md` §12 — **search it before creating a component**.
 * Adaptive UI: read `rememberKabanLayout()`; **never compare raw dp values** in screens.
 * Database: never `fallbackToDestructiveMigration`; every schema change = version bump + migration + schema JSON + test + `DATABASE.md` update.
-* No `LiveData`, no `GlobalScope`, no network code, no `INTERNET` permission, no Firebase.
+* No `LiveData`, no `GlobalScope`, no `OkHttp`/`Retrofit`/`HttpURLConnection`.
+* **Deleting:** normal screens call `archive`; only `feature/archive` calls `deletePermanently` (VR-15). Every query over transactions or budgets excludes archived rows (`is_archived = 0`) unless the doc says otherwise.
+* **Cloud (Phases 12–13 only):** Firebase, Google sign-in and Facebook code live only in `data/cloud/`, `feature/account/` and `di/` (VR-11). Room is the source of truth; the UI never reads Firestore. The app must build and run without `google-services.json`. Never commit `google-services.json`, keystores or secrets. **Never draw the Google or Facebook logos:** use the official assets the owner provides, and stop if they are missing.
 
 ## 4. Do not invent
 
@@ -61,7 +64,7 @@ Then **inspect the actual project files** you will touch. Do not assume they mat
 
 ## 8. When to stop and ask
 
-Stop and ask the owner (do not guess) when: documents contradict each other; a task needs a file or class that is not documented; a dependency or version conflict appears; a task seems to require changing a protected file not named in it; a requirement is ambiguous; a test cannot pass without changing the specification; the build or emulator is unavailable.
+Stop and ask the owner (do not guess) when: documents contradict each other; a task needs a file or class that is not documented; a dependency or version conflict appears; a task seems to require changing a protected file not named in it; a requirement is ambiguous; a test cannot pass without changing the specification; the build or emulator is unavailable; `google-services.json`, an official logo asset, or a Firebase setting you need is missing.
 
 ## 9. Report format after each task
 
@@ -75,24 +78,3 @@ Stop and ask the owner (do not guess) when: documents contradict each other; a t
 ## 10. Git
 
 One commit per task: `P4-T05: Transaction editor ViewModel`. Do not commit secrets, keystores, `local.properties`, or build output. Never create or commit a keystore.
-
-## 11. Batch mode (only when the owner's prompt says "batch mode")
-
-In batch mode you may continue to the next task, but only after the current task is
-fully done:
-1. The task's Verify commands passed (you ran them; paste the result).
-2. You fixed failures yourself, at most 3 attempts per failure. After that, stop.
-3. You updated docs/PROGRESS.md (date, task id, commands, results).
-4. You committed: `Pn-Tnn: title` (if you cannot run git, stop and tell me).
-   Then re-read AGENTS.md and the next task in docs/TASKS.md and continue.
-
-Stop immediately (do not continue) when: a blocker or document conflict appears;
-a dependency/version conflict appears; a task needs a protected file not named in it;
-you have failed the same thing 3 times; a HUMAN/manual step is next (P1-T04 fonts,
-manual XLSX/offline checks, signing keys); a phase gate is reached; or you have
-completed 5 tasks in this run.
-Never leave the build broken when you stop.
-
-## 12. PROGRESS date and time
-
-the progress should be using os time so it will be accurate.

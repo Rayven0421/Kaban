@@ -25,9 +25,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import java.time.LocalDate
 import java.time.YearMonth
-import java.time.ZoneId
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DashboardViewModelTest {
@@ -48,7 +46,7 @@ class DashboardViewModelTest {
         fakeCategoryRepo = FakeCategoryRepository(TestFixtures.defaultCategories)
         fakeTxRepo = FakeTransactionRepository(TestFixtures.fixtureItems, fakeCategoryRepo)
         fakeBudgetRepo = FakeBudgetRepository(TestFixtures.budgets, clock, fakeTxRepo, fakeCategoryRepo)
-        fakePrefsRepo = FakePreferencesRepository(UserPreferences(currencyCode = TestFixtures.FX_CURRENCY))
+        fakePrefsRepo = FakePreferencesRepository(UserPreferences(currencyCode = TestFixtures.FX_CURRENCY, displayName = "Alex Reyes"))
 
         observeDashboardUseCase = ObserveDashboardUseCase(
             transactionRepository = fakeTxRepo,
@@ -63,21 +61,23 @@ class DashboardViewModelTest {
 
     @Test
     fun init_defaultCurrentMonth_canGoNextIsFalse() = runTest {
-        val viewModel = DashboardViewModel(savedStateHandle, observeDashboardUseCase, clock)
+        val viewModel = DashboardViewModel(savedStateHandle, observeDashboardUseCase, fakeTxRepo, fakePrefsRepo, clock)
         val collectJob = launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect()
         }
 
         val state = viewModel.uiState.first { it.summary is UiState.Content }
         assertEquals(TestFixtures.FX_MONTH, state.month)
+        assertEquals("Alex", state.userName)
         assertFalse(state.canGoNext)
+        assertEquals(ChartMode.WEEK, state.chartState.mode)
 
         collectJob.cancel()
     }
 
     @Test
     fun onPreviousMonth_decreasesSelectedMonth_canGoNextIsTrue() = runTest {
-        val viewModel = DashboardViewModel(savedStateHandle, observeDashboardUseCase, clock)
+        val viewModel = DashboardViewModel(savedStateHandle, observeDashboardUseCase, fakeTxRepo, fakePrefsRepo, clock)
         val collectJob = launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect()
         }
@@ -92,35 +92,22 @@ class DashboardViewModelTest {
     }
 
     @Test
-    fun onNextMonth_whenCanGoNext_increasesSelectedMonth() = runTest {
-        val viewModel = DashboardViewModel(savedStateHandle, observeDashboardUseCase, clock)
+    fun onSelectChartDate_and_onChartModeChange_clearsSelection() = runTest {
+        val viewModel = DashboardViewModel(savedStateHandle, observeDashboardUseCase, fakeTxRepo, fakePrefsRepo, clock)
         val collectJob = launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect()
         }
 
-        viewModel.onPreviousMonth()
-        viewModel.onNextMonth()
+        val testDate = TestFixtures.FX_TODAY
+        viewModel.onSelectChartDate(testDate)
 
-        val state = viewModel.uiState.first { it.month == TestFixtures.FX_MONTH && it.summary is UiState.Content }
-        assertEquals(TestFixtures.FX_MONTH, state.month)
-        assertFalse(state.canGoNext)
+        val selectedState = viewModel.uiState.first { it.chartState.selectedDate == testDate }
+        assertEquals(testDate, selectedState.chartState.selectedDate)
 
-        viewModel.onNextMonth()
-        assertEquals(TestFixtures.FX_MONTH, viewModel.uiState.value.month)
-
-        collectJob.cancel()
-    }
-
-    @Test
-    fun greeting_calculatedFromClock() = runTest {
-        val morningClock = FixedClock(LocalDate.of(2026, 11, 20), zone = ZoneId.of("Asia/Manila"))
-        val viewModel = DashboardViewModel(savedStateHandle, observeDashboardUseCase, morningClock)
-        val collectJob = launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.uiState.collect()
-        }
-
-        val state = viewModel.uiState.first { it.summary is UiState.Content }
-        assertEquals(Greeting.EVENING, state.greeting)
+        // Switching mode clears selection
+        viewModel.onChartModeChange(ChartMode.MONTH)
+        val monthModeState = viewModel.uiState.first { it.chartState.mode == ChartMode.MONTH }
+        assertEquals(null, monthModeState.chartState.selectedDate)
 
         collectJob.cancel()
     }

@@ -60,11 +60,31 @@ class DashboardContentTest {
         categoryBreakdown = listOf(CategoryTotal("cat_bills", "Bills & Utilities", -1, "bills", 150000L, 1))
     )
 
+    private val testBars = listOf(
+        DailyBar(LocalDate.of(2026, 11, 24), 10000L),
+        DailyBar(LocalDate.of(2026, 11, 25), 0L),
+        DailyBar(LocalDate.of(2026, 11, 26), 50000L),
+        DailyBar(LocalDate.of(2026, 11, 27), 0L),
+        DailyBar(LocalDate.of(2026, 11, 28), 20000L),
+        DailyBar(LocalDate.of(2026, 11, 29), 0L),
+        DailyBar(LocalDate.of(2026, 11, 30), 15000L)
+    )
+
+    private val chartState = SpendingChartState(
+        mode = ChartMode.WEEK,
+        range = DateRange(LocalDate.of(2026, 11, 24), LocalDate.of(2026, 11, 30)),
+        bars = testBars,
+        summary = ChartSummary(total = 95000L, average = 13571L, peak = PeakDay(LocalDate.of(2026, 11, 26), 50000L)),
+        selectedDate = null,
+        canGoNext = false
+    )
+
     private val fixtureUiState = DashboardUiState(
         greeting = Greeting.MORNING,
         month = mockMonth,
         canGoNext = false,
-        summary = UiState.Content(fixtureSummary)
+        summary = UiState.Content(fixtureSummary),
+        chartState = chartState
     )
 
     @Test
@@ -155,5 +175,81 @@ class DashboardContentTest {
         }
 
         composeTestRule.onNodeWithText("Your balance is below zero").assertIsDisplayed()
+    }
+
+    @Test
+    fun chart_7Bars_withWeekdayLabels_exist() {
+        composeTestRule.setContent {
+            KabanTheme {
+                DashboardContent(
+                    uiState = fixtureUiState,
+                    onPreviousMonth = {},
+                    onNextMonth = {},
+                    onRetry = {},
+                    onTransactionClick = {},
+                    onViewAllTransactions = {},
+                    onOpenBudgets = {}
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Total ₱950").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Avg ₱136/day").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Tue").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Wed").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Thu").assertIsDisplayed()
+    }
+
+    @Test
+    fun chart_tappingBar_showsDetailLine_andClearRestoresChips() {
+        val selectedState = fixtureUiState.copy(
+            chartState = chartState.copy(selectedDate = LocalDate.of(2026, 11, 26))
+        )
+
+        composeTestRule.setContent {
+            KabanTheme {
+                DashboardContent(
+                    uiState = selectedState,
+                    onPreviousMonth = {},
+                    onNextMonth = {},
+                    onRetry = {},
+                    onTransactionClick = {},
+                    onViewAllTransactions = {},
+                    onOpenBudgets = {}
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Thu, 26 Nov · ₱500.00 · 53% of the period").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Clear").assertIsDisplayed()
+    }
+
+    @Test
+    fun chart_emptyWindow_showsEmptyText() {
+        val emptyBars = (1..7).map { DailyBar(LocalDate.of(2026, 11, 23 + it), 0L) }
+        val emptyChartState = SpendingChartState(
+            mode = ChartMode.WEEK,
+            range = DateRange(LocalDate.of(2026, 11, 24), LocalDate.of(2026, 11, 30)),
+            bars = emptyBars,
+            summary = ChartSummary(0L, 0L, null),
+            selectedDate = null
+        )
+        val emptyUiState = fixtureUiState.copy(chartState = emptyChartState)
+
+        composeTestRule.setContent {
+            KabanTheme {
+                DashboardContent(
+                    uiState = emptyUiState,
+                    onPreviousMonth = {},
+                    onNextMonth = {},
+                    onRetry = {},
+                    onTransactionClick = {},
+                    onViewAllTransactions = {},
+                    onOpenBudgets = {}
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("No spending in this period").assertIsDisplayed()
     }
 }

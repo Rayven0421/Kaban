@@ -18,4 +18,9 @@ object ChartMath {
         }
         return (niceNormalized * magnitude).toLong()
     }
+
+    fun axisTicks(max: Long): List<Long> {
+        val nice = niceMax(max)
+        return listOf(0L, nice / 2L, nice)
+    }
 }

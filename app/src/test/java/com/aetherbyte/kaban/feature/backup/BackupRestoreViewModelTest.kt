@@ -44,6 +44,7 @@ class BackupRestoreViewModelTest {
         viewModel = BackupRestoreViewModel(
             dataManagementRepository = dataRepo,
             preferencesRepository = prefsRepo,
+            authRepository = com.aetherbyte.kaban.fakes.FakeAuthRepository(),
             snackbarController = snackbarController,
             clock = clock
         )

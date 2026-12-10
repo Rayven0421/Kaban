@@ -28,7 +28,8 @@ import java.time.LocalDate
         Index(value = ["occurred_on"], name = "idx_transactions_occurred_on"),
         Index(value = ["type", "occurred_on"], name = "idx_transactions_type_date"),
         Index(value = ["category_id"], name = "idx_transactions_category"),
-        Index(value = ["goal_id"], name = "idx_transactions_goal")
+        Index(value = ["goal_id"], name = "idx_transactions_goal"),
+        Index(value = ["sync_pending"], name = "idx_transactions_sync")
     ]
 )
 data class TransactionEntity(
@@ -48,5 +49,7 @@ data class TransactionEntity(
     @ColumnInfo(name = "created_at")
     val createdAt: Long,
     @ColumnInfo(name = "updated_at")
-    val updatedAt: Long
+    val updatedAt: Long,
+    @ColumnInfo(name = "sync_pending")
+    val syncPending: Boolean = true
 )

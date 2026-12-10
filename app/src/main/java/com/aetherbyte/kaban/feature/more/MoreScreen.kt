@@ -17,6 +17,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.HorizontalDivider
@@ -37,6 +38,7 @@ import com.aetherbyte.kaban.navigation.LocalChromeBottomPadding
 
 @Composable
 fun MoreScreen(
+    onNavigateToAccount: () -> Unit,
     onNavigateToCategories: () -> Unit,
     onNavigateToReports: () -> Unit,
     onNavigateToBackupRestore: () -> Unit,
@@ -56,6 +58,13 @@ fun MoreScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(top = 12.dp, bottom = bottomPadding)
             ) {
+                MoreRow(
+                    icon = Icons.Default.CloudSync,
+                    title = stringResource(R.string.account_title),
+                    onClick = onNavigateToAccount
+                )
+                HorizontalDivider()
+
                 MoreRow(
                     icon = Icons.Default.Category,
                     title = stringResource(R.string.more_categories),

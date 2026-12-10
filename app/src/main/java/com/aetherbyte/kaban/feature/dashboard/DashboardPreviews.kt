@@ -87,11 +87,29 @@ private val mockSummary = DashboardSummary(
     )
 )
 
+private val mockChartState = SpendingChartState(
+    mode = ChartMode.WEEK,
+    range = DateRange(LocalDate.of(2026, 11, 14), LocalDate.of(2026, 11, 20)),
+    bars = listOf(
+        DailyBar(LocalDate.of(2026, 11, 14), 0L),
+        DailyBar(LocalDate.of(2026, 11, 15), 150000L),
+        DailyBar(LocalDate.of(2026, 11, 16), 0L),
+        DailyBar(LocalDate.of(2026, 11, 17), 31025L),
+        DailyBar(LocalDate.of(2026, 11, 18), 0L),
+        DailyBar(LocalDate.of(2026, 11, 19), 9975L),
+        DailyBar(LocalDate.of(2026, 11, 20), 8000L)
+    ),
+    summary = ChartSummary(total = 199000L, average = 28428L, peak = PeakDay(LocalDate.of(2026, 11, 15), 150000L)),
+    selectedDate = null,
+    canGoNext = false
+)
+
 private val mockState = DashboardUiState(
     greeting = Greeting.MORNING,
     month = mockMonth,
     canGoNext = false,
-    summary = UiState.Content(mockSummary)
+    summary = UiState.Content(mockSummary),
+    chartState = mockChartState
 )
 
 @Preview(name = "Dashboard Compact Light (360x800)", widthDp = 360, heightDp = 800)

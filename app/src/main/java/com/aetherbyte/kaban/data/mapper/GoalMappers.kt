@@ -16,7 +16,7 @@ fun SavingsGoalEntity.toDomain(): SavingsGoal = SavingsGoal(
     updatedAt = updatedAt
 )
 
-fun SavingsGoal.toEntity(): SavingsGoalEntity = SavingsGoalEntity(
+fun SavingsGoal.toEntity(syncPending: Boolean = true): SavingsGoalEntity = SavingsGoalEntity(
     id = id,
     name = name,
     targetAmountMinor = targetAmountMinor,
@@ -26,5 +26,6 @@ fun SavingsGoal.toEntity(): SavingsGoalEntity = SavingsGoalEntity(
     iconKey = iconKey,
     isArchived = isArchived,
     createdAt = createdAt,
-    updatedAt = updatedAt
+    updatedAt = updatedAt,
+    syncPending = syncPending
 )

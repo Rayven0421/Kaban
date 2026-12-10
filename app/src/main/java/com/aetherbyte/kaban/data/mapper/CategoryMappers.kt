@@ -16,7 +16,7 @@ fun CategoryEntity.toDomain(): Category = Category(
     updatedAt = updatedAt
 )
 
-fun Category.toEntity(): CategoryEntity = CategoryEntity(
+fun Category.toEntity(syncPending: Boolean = true): CategoryEntity = CategoryEntity(
     id = id,
     name = name,
     kind = kind,
@@ -26,5 +26,6 @@ fun Category.toEntity(): CategoryEntity = CategoryEntity(
     isArchived = isArchived,
     sortOrder = sortOrder,
     createdAt = createdAt,
-    updatedAt = updatedAt
+    updatedAt = updatedAt,
+    syncPending = syncPending
 )

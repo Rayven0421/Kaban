@@ -17,6 +17,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.LocalDate
@@ -26,11 +27,24 @@ import javax.inject.Inject
 class OnboardingViewModel @Inject constructor(
     private val preferencesRepository: PreferencesRepository,
     private val transactionRepository: TransactionRepository,
-    private val clock: Clock
+    private val clock: Clock,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(OnboardingUiState())
     val uiState: StateFlow<OnboardingUiState> = _uiState.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            val prefs = preferencesRepository.preferences.first()
+            if (!prefs.displayName.isNullOrBlank()) {
+                _uiState.value = _uiState.value.copy(name = prefs.displayName)
+            }
+        }
+    }
+
+    fun onNameChange(name: String) {
+        _uiState.value = _uiState.value.copy(name = name)
+    }
 
     fun onCurrencyChange(currency: CurrencyInfo) {
         _uiState.value = _uiState.value.copy(currency = currency, issue = null)
@@ -52,7 +66,7 @@ class OnboardingViewModel @Inject constructor(
                 }
                 is MoneyParseResult.Failure -> {
                     _uiState.value = state.copy(
-                        issue = ValidationIssue(ValidationField.AMOUNT, parseResult.error)
+                        issue = ValidationIssue(ValidationField.AMOUNT, parseResult.error),
                     )
                     return
                 }
@@ -61,6 +75,8 @@ class OnboardingViewModel @Inject constructor(
 
         viewModelScope.launch {
             _uiState.value = state.copy(isSaving = true, generalError = null)
+
+            preferencesRepository.setDisplayName(state.name.trim())
 
             val setCurrencyRes = preferencesRepository.setCurrency(state.currency.code)
             if (setCurrencyRes is AppResult.Failure) {
@@ -76,11 +92,17 @@ class OnboardingViewModel @Inject constructor(
                     categoryId = "cat_income_opening",
                     goalId = null,
                     description = "Opening balance",
-                    note = null
+                    note = null,
+                    id = "tx_opening_balance",
                 )
-                val addRes = transactionRepository.add(input)
-                if (addRes is AppResult.Failure) {
-                    _uiState.value = state.copy(isSaving = false, generalError = addRes.error.toUiText())
+                val existing = transactionRepository.getById("tx_opening_balance")
+                val txRes = if (existing != null) {
+                    transactionRepository.update("tx_opening_balance", input)
+                } else {
+                    transactionRepository.add(input)
+                }
+                if (txRes is AppResult.Failure) {
+                    _uiState.value = state.copy(isSaving = false, generalError = txRes.error.toUiText())
                     return@launch
                 }
             }
@@ -96,6 +118,7 @@ class OnboardingViewModel @Inject constructor(
         val state = _uiState.value
         viewModelScope.launch {
             _uiState.value = state.copy(isSaving = true, generalError = null)
+            preferencesRepository.setDisplayName(state.name.trim())
             val setCurrencyRes = preferencesRepository.setCurrency(state.currency.code)
             if (setCurrencyRes is AppResult.Failure) {
                 _uiState.value = state.copy(isSaving = false, generalError = setCurrencyRes.error.toUiText())

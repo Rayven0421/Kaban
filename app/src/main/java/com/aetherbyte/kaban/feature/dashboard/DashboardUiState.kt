@@ -14,5 +14,7 @@ data class DashboardUiState(
     val greeting: Greeting = Greeting.MORNING,
     val month: YearMonth = YearMonth.now(),
     val canGoNext: Boolean = false,
-    val summary: UiState<DashboardSummary> = UiState.Loading
+    val summary: UiState<DashboardSummary> = UiState.Loading,
+    val userName: String? = null,
+    val chartState: SpendingChartState = SpendingChartState()
 )

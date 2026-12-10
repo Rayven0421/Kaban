@@ -34,6 +34,7 @@ import com.aetherbyte.kaban.feature.dashboard.components.RecentTransactionsCard
 import com.aetherbyte.kaban.feature.dashboard.components.SpendingBarChartCard
 import com.aetherbyte.kaban.navigation.ContentContainer
 import com.aetherbyte.kaban.navigation.LocalChromeBottomPadding
+import java.time.LocalDate
 import java.time.YearMonth
 
 @Composable
@@ -46,6 +47,11 @@ fun DashboardScreen(
     onViewAllTransactions: () -> Unit,
     onOpenBudgets: () -> Unit,
     onCategoryClick: (String, YearMonth) -> Unit = { _, _ -> },
+    onChartModeChange: (ChartMode) -> Unit = {},
+    onPreviousChartWindow: () -> Unit = {},
+    onNextChartWindow: () -> Unit = {},
+    onSelectChartDate: (LocalDate?) -> Unit = {},
+    today: LocalDate = LocalDate.now(),
     modifier: Modifier = Modifier
 ) {
     DashboardContent(
@@ -57,6 +63,11 @@ fun DashboardScreen(
         onViewAllTransactions = onViewAllTransactions,
         onOpenBudgets = onOpenBudgets,
         onCategoryClick = onCategoryClick,
+        onChartModeChange = onChartModeChange,
+        onPreviousChartWindow = onPreviousChartWindow,
+        onNextChartWindow = onNextChartWindow,
+        onSelectChartDate = onSelectChartDate,
+        today = today,
         modifier = modifier
     )
 }
@@ -71,15 +82,28 @@ fun DashboardContent(
     onViewAllTransactions: () -> Unit,
     onOpenBudgets: () -> Unit,
     onCategoryClick: (String, YearMonth) -> Unit = { _, _ -> },
+    onChartModeChange: (ChartMode) -> Unit = {},
+    onPreviousChartWindow: () -> Unit = {},
+    onNextChartWindow: () -> Unit = {},
+    onSelectChartDate: (LocalDate?) -> Unit = {},
+    today: LocalDate = LocalDate.now(),
     modifier: Modifier = Modifier
 ) {
     val layout = rememberKabanLayout()
     val bottomPadding = LocalChromeBottomPadding.current
 
-    val greetingText = when (uiState.greeting) {
-        Greeting.MORNING -> stringResource(R.string.greeting_morning)
-        Greeting.AFTERNOON -> stringResource(R.string.greeting_afternoon)
-        Greeting.EVENING -> stringResource(R.string.greeting_evening)
+    val greetingText = if (uiState.userName != null) {
+        when (uiState.greeting) {
+            Greeting.MORNING -> stringResource(R.string.greeting_morning_named, uiState.userName)
+            Greeting.AFTERNOON -> stringResource(R.string.greeting_afternoon_named, uiState.userName)
+            Greeting.EVENING -> stringResource(R.string.greeting_evening_named, uiState.userName)
+        }
+    } else {
+        when (uiState.greeting) {
+            Greeting.MORNING -> stringResource(R.string.greeting_morning)
+            Greeting.AFTERNOON -> stringResource(R.string.greeting_afternoon)
+            Greeting.EVENING -> stringResource(R.string.greeting_evening)
+        }
     }
 
     Column(modifier = modifier.fillMaxSize()) {
@@ -120,31 +144,49 @@ fun DashboardContent(
                             LayoutWidth.COMPACT -> {
                                 CompactDashboardLayout(
                                     summary = summary,
+                                    chartState = uiState.chartState,
                                     currency = currency,
+                                    today = today,
                                     onTransactionClick = onTransactionClick,
                                     onViewAllTransactions = onViewAllTransactions,
                                     onOpenBudgets = onOpenBudgets,
-                                    onCategoryClick = onCategoryClick
+                                    onCategoryClick = onCategoryClick,
+                                    onChartModeChange = onChartModeChange,
+                                    onPreviousChartWindow = onPreviousChartWindow,
+                                    onNextChartWindow = onNextChartWindow,
+                                    onSelectChartDate = onSelectChartDate
                                 )
                             }
                             LayoutWidth.MEDIUM -> {
                                 MediumDashboardLayout(
                                     summary = summary,
+                                    chartState = uiState.chartState,
                                     currency = currency,
+                                    today = today,
                                     onTransactionClick = onTransactionClick,
                                     onViewAllTransactions = onViewAllTransactions,
                                     onOpenBudgets = onOpenBudgets,
-                                    onCategoryClick = onCategoryClick
+                                    onCategoryClick = onCategoryClick,
+                                    onChartModeChange = onChartModeChange,
+                                    onPreviousChartWindow = onPreviousChartWindow,
+                                    onNextChartWindow = onNextChartWindow,
+                                    onSelectChartDate = onSelectChartDate
                                 )
                             }
                             LayoutWidth.EXPANDED -> {
                                 ExpandedDashboardLayout(
                                     summary = summary,
+                                    chartState = uiState.chartState,
                                     currency = currency,
+                                    today = today,
                                     onTransactionClick = onTransactionClick,
                                     onViewAllTransactions = onViewAllTransactions,
                                     onOpenBudgets = onOpenBudgets,
-                                    onCategoryClick = onCategoryClick
+                                    onCategoryClick = onCategoryClick,
+                                    onChartModeChange = onChartModeChange,
+                                    onPreviousChartWindow = onPreviousChartWindow,
+                                    onNextChartWindow = onNextChartWindow,
+                                    onSelectChartDate = onSelectChartDate
                                 )
                             }
                         }
@@ -159,11 +201,17 @@ fun DashboardContent(
 @Composable
 private fun CompactDashboardLayout(
     summary: DashboardSummary,
+    chartState: SpendingChartState,
     currency: CurrencyInfo,
+    today: LocalDate,
     onTransactionClick: (String) -> Unit,
     onViewAllTransactions: () -> Unit,
     onOpenBudgets: () -> Unit,
-    onCategoryClick: (String, YearMonth) -> Unit
+    onCategoryClick: (String, YearMonth) -> Unit,
+    onChartModeChange: (ChartMode) -> Unit,
+    onPreviousChartWindow: () -> Unit,
+    onNextChartWindow: () -> Unit,
+    onSelectChartDate: (LocalDate?) -> Unit
 ) {
     val layout = rememberKabanLayout()
     Column(
@@ -185,9 +233,13 @@ private fun CompactDashboardLayout(
         )
 
         SpendingBarChartCard(
-            daily = summary.daily,
-            month = summary.month,
-            currency = currency
+            chartState = chartState,
+            currency = currency,
+            today = today,
+            onChartModeChange = onChartModeChange,
+            onPreviousWindow = onPreviousChartWindow,
+            onNextWindow = onNextChartWindow,
+            onSelectDate = onSelectChartDate
         )
 
         CategoryDonutCard(
@@ -208,11 +260,17 @@ private fun CompactDashboardLayout(
 @Composable
 private fun MediumDashboardLayout(
     summary: DashboardSummary,
+    chartState: SpendingChartState,
     currency: CurrencyInfo,
+    today: LocalDate,
     onTransactionClick: (String) -> Unit,
     onViewAllTransactions: () -> Unit,
     onOpenBudgets: () -> Unit,
-    onCategoryClick: (String, YearMonth) -> Unit
+    onCategoryClick: (String, YearMonth) -> Unit,
+    onChartModeChange: (ChartMode) -> Unit,
+    onPreviousChartWindow: () -> Unit,
+    onNextChartWindow: () -> Unit,
+    onSelectChartDate: (LocalDate?) -> Unit
 ) {
     val layout = rememberKabanLayout()
     Column(
@@ -250,9 +308,13 @@ private fun MediumDashboardLayout(
                 verticalArrangement = Arrangement.spacedBy(layout.gutterDp.dp)
             ) {
                 SpendingBarChartCard(
-                    daily = summary.daily,
-                    month = summary.month,
-                    currency = currency
+                    chartState = chartState,
+                    currency = currency,
+                    today = today,
+                    onChartModeChange = onChartModeChange,
+                    onPreviousWindow = onPreviousChartWindow,
+                    onNextWindow = onNextChartWindow,
+                    onSelectDate = onSelectChartDate
                 )
 
                 CategoryDonutCard(
@@ -276,11 +338,17 @@ private fun MediumDashboardLayout(
 @Composable
 private fun ExpandedDashboardLayout(
     summary: DashboardSummary,
+    chartState: SpendingChartState,
     currency: CurrencyInfo,
+    today: LocalDate,
     onTransactionClick: (String) -> Unit,
     onViewAllTransactions: () -> Unit,
     onOpenBudgets: () -> Unit,
-    onCategoryClick: (String, YearMonth) -> Unit
+    onCategoryClick: (String, YearMonth) -> Unit,
+    onChartModeChange: (ChartMode) -> Unit,
+    onPreviousChartWindow: () -> Unit,
+    onNextChartWindow: () -> Unit,
+    onSelectChartDate: (LocalDate?) -> Unit
 ) {
     val layout = rememberKabanLayout()
     Column(
@@ -318,9 +386,13 @@ private fun ExpandedDashboardLayout(
                 verticalArrangement = Arrangement.spacedBy(layout.gutterDp.dp)
             ) {
                 SpendingBarChartCard(
-                    daily = summary.daily,
-                    month = summary.month,
-                    currency = currency
+                    chartState = chartState,
+                    currency = currency,
+                    today = today,
+                    onChartModeChange = onChartModeChange,
+                    onPreviousWindow = onPreviousChartWindow,
+                    onNextWindow = onNextChartWindow,
+                    onSelectDate = onSelectChartDate
                 )
 
                 RecentTransactionsCard(

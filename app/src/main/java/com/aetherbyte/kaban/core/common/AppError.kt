@@ -10,7 +10,9 @@ enum class ValidationField {
     NAME,
     TARGET_AMOUNT,
     TARGET_DATE,
-    PERIOD
+    PERIOD,
+    EMAIL,
+    PASSWORD
 }
 
 enum class ValidationError {
@@ -33,7 +35,11 @@ enum class ValidationError {
     NAME_DUPLICATE,
     TARGET_DATE_NOT_FUTURE,
     PERIOD_REQUIRED,
-    PERIOD_INVALID
+    PERIOD_INVALID,
+    EMAIL_REQUIRED,
+    EMAIL_INVALID,
+    PASSWORD_REQUIRED,
+    PASSWORD_TOO_SHORT
 }
 
 enum class ConflictReason {
@@ -43,7 +49,27 @@ enum class ConflictReason {
     LAST_ACTIVE_CATEGORY,
     BUDGET_OVERLAP,
     BACKUP_INVALID,
-    BACKUP_UNSUPPORTED_VERSION
+    BACKUP_UNSUPPORTED_VERSION,
+    SIGNED_IN_BLOCKED,
+    NOT_SIGNED_IN,
+    OFFLINE,
+    CURRENCY_MISMATCH,
+    CLOUD_UNAVAILABLE
+}
+
+enum class AuthErrorReason {
+    INVALID_CREDENTIALS,
+    INVALID_EMAIL,
+    WEAK_PASSWORD,
+    EMAIL_IN_USE,
+    USER_NOT_FOUND,
+    ACCOUNT_DISABLED,
+    ACCOUNT_EXISTS_WITH_DIFFERENT_CREDENTIAL,
+    TOO_MANY_REQUESTS,
+    REQUIRES_RECENT_LOGIN,
+    NETWORK,
+    CANCELLED,
+    UNKNOWN
 }
 
 data class ValidationIssue(
@@ -55,6 +81,7 @@ sealed interface AppError {
     data class Validation(val issues: List<ValidationIssue>) : AppError
     data object NotFound : AppError
     data class Conflict(val reason: ConflictReason) : AppError
+    data class Auth(val reason: AuthErrorReason) : AppError
     data object Storage : AppError
     data object Unknown : AppError
 }

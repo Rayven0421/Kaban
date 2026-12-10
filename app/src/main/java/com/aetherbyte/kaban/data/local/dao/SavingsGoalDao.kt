@@ -20,6 +20,9 @@ interface SavingsGoalDao {
     @Query("SELECT * FROM savings_goals WHERE id = :id")
     fun getById(id: String): SavingsGoalEntity?
 
+    @Query("SELECT * FROM savings_goals WHERE id = :id")
+    fun getByIdOrNull(id: String): SavingsGoalEntity?
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     fun insert(entity: SavingsGoalEntity)
 
@@ -40,4 +43,19 @@ interface SavingsGoalDao {
 
     @Query("SELECT * FROM savings_goals")
     fun getAll(): List<SavingsGoalEntity>
+
+    @Query("SELECT * FROM savings_goals WHERE sync_pending = 1")
+    fun pendingRows(): List<SavingsGoalEntity>
+
+    @Query("UPDATE savings_goals SET sync_pending = 0 WHERE id = :id AND updated_at = :updatedAt")
+    fun markSynced(id: String, updatedAt: Long)
+
+    @Query("SELECT COUNT(*) FROM savings_goals WHERE sync_pending = 1")
+    fun pendingCount(): Flow<Int>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun upsertFromRemote(entity: SavingsGoalEntity)
+
+    @Query("UPDATE savings_goals SET sync_pending = 1")
+    fun markAllPending()
 }

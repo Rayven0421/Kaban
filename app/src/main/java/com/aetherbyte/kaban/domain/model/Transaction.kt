@@ -30,5 +30,6 @@ data class TransactionInput(
     val categoryId: String? = null,
     val goalId: String? = null,
     val description: String = "",
-    val note: String? = null
+    val note: String? = null,
+    val id: String? = null
 )

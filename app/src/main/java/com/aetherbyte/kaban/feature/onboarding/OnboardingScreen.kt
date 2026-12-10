@@ -43,6 +43,7 @@ import com.aetherbyte.kaban.core.common.toUiText
 import com.aetherbyte.kaban.core.designsystem.asString
 import com.aetherbyte.kaban.core.designsystem.components.KabanPrimaryButton
 import com.aetherbyte.kaban.core.designsystem.components.KabanTextButton
+import com.aetherbyte.kaban.core.designsystem.components.KabanTextField
 import com.aetherbyte.kaban.core.designsystem.components.MoneyField
 import com.aetherbyte.kaban.domain.money.CurrencyInfo
 import com.aetherbyte.kaban.domain.money.SupportedCurrencies
@@ -50,17 +51,18 @@ import com.aetherbyte.kaban.domain.money.SupportedCurrencies
 @Composable
 fun OnboardingScreen(
     viewModel: OnboardingViewModel = hiltViewModel(),
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     OnboardingContent(
         uiState = uiState,
+        onNameChange = viewModel::onNameChange,
         onCurrencyChange = viewModel::onCurrencyChange,
         onAmountChange = viewModel::onAmountChange,
         onGetStarted = viewModel::onGetStarted,
         onSkip = viewModel::onSkip,
-        modifier = modifier
+        modifier = modifier,
     )
 }
 
@@ -68,21 +70,22 @@ fun OnboardingScreen(
 @Composable
 fun OnboardingContent(
     uiState: OnboardingUiState,
+    onNameChange: (String) -> Unit,
     onCurrencyChange: (CurrencyInfo) -> Unit,
     onAmountChange: (String) -> Unit,
     onGetStarted: () -> Unit,
     onSkip: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Surface(
         modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
+        color = MaterialTheme.colorScheme.background,
     ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(24.dp),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             Column(
                 modifier = Modifier
@@ -90,19 +93,19 @@ fun OnboardingContent(
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(20.dp)
+                verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
                 Text(
                     text = stringResource(R.string.onboarding_title),
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onBackground,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
                 )
                 Text(
                     text = stringResource(R.string.onboarding_subtitle),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -111,41 +114,50 @@ fun OnboardingContent(
                     Surface(
                         color = MaterialTheme.colorScheme.errorContainer,
                         shape = MaterialTheme.shapes.medium,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         Row(
                             modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Error,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onErrorContainer,
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier.size(20.dp),
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = uiState.generalError.asString(),
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                                 style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f),
                             )
                         }
                     }
                 }
+
+                // Name field
+                KabanTextField(
+                    value = uiState.name,
+                    onValueChange = onNameChange,
+                    label = stringResource(R.string.onboarding_name_label),
+                    maxLength = 60,
+                    modifier = Modifier.fillMaxWidth(),
+                )
 
                 // Currency selector
                 var expanded by remember { mutableStateOf(false) }
                 ExposedDropdownMenuBox(
                     expanded = expanded,
                     onExpandedChange = { expanded = !expanded },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     OutlinedTextField(
                         value = stringResource(
                             R.string.settings_currency_format,
                             uiState.currency.code,
-                            uiState.currency.symbol
+                            uiState.currency.symbol,
                         ),
                         onValueChange = {},
                         readOnly = true,
@@ -154,11 +166,11 @@ fun OnboardingContent(
                         modifier = Modifier
                             .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                             .fillMaxWidth(),
-                        shape = MaterialTheme.shapes.medium
+                        shape = MaterialTheme.shapes.medium,
                     )
                     ExposedDropdownMenu(
                         expanded = expanded,
-                        onDismissRequest = { expanded = false }
+                        onDismissRequest = { expanded = false },
                     ) {
                         SupportedCurrencies.all.forEach { currency ->
                             DropdownMenuItem(
@@ -167,14 +179,14 @@ fun OnboardingContent(
                                         stringResource(
                                             R.string.settings_currency_format,
                                             currency.code,
-                                            currency.symbol
-                                        )
+                                            currency.symbol,
+                                        ),
                                     )
                                 },
                                 onClick = {
                                     onCurrencyChange(currency)
                                     expanded = false
-                                }
+                                },
                             )
                         }
                     }
@@ -186,13 +198,13 @@ fun OnboardingContent(
                         text = stringResource(R.string.onboarding_amount_label),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(bottom = 8.dp)
+                        modifier = Modifier.padding(bottom = 8.dp),
                     )
                     MoneyField(
                         value = uiState.amountText,
                         onValueChange = onAmountChange,
                         currency = uiState.currency,
-                        error = uiState.issue?.toUiText()
+                        error = uiState.issue?.toUiText(),
                     )
                 }
 
@@ -202,14 +214,14 @@ fun OnboardingContent(
                     text = stringResource(R.string.onboarding_get_started),
                     onClick = onGetStarted,
                     loading = uiState.isSaving,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 )
 
                 KabanTextButton(
                     text = stringResource(R.string.onboarding_skip),
                     onClick = onSkip,
                     enabled = !uiState.isSaving,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }

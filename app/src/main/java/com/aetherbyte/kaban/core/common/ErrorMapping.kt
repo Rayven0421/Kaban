@@ -7,6 +7,7 @@ fun AppError.toUiText(): UiText = when (this) {
     is AppError.Unknown -> UiText.Resource(R.string.error_unknown)
     is AppError.NotFound -> UiText.Resource(R.string.error_not_found)
     is AppError.Conflict -> reason.toUiText()
+    is AppError.Auth -> reason.toUiText()
     is AppError.Validation -> issues.firstOrNull()?.toUiText() ?: UiText.Resource(R.string.error_unknown)
 }
 
@@ -18,6 +19,26 @@ fun ConflictReason.toUiText(): UiText = when (this) {
     ConflictReason.BUDGET_OVERLAP -> UiText.Resource(R.string.error_budget_overlap)
     ConflictReason.BACKUP_INVALID -> UiText.Resource(R.string.error_backup_invalid)
     ConflictReason.BACKUP_UNSUPPORTED_VERSION -> UiText.Resource(R.string.error_backup_unsupported_version)
+    ConflictReason.SIGNED_IN_BLOCKED -> UiText.Resource(R.string.error_signed_in_blocked)
+    ConflictReason.NOT_SIGNED_IN -> UiText.Resource(R.string.error_not_signed_in)
+    ConflictReason.OFFLINE -> UiText.Resource(R.string.error_offline)
+    ConflictReason.CURRENCY_MISMATCH -> UiText.Resource(R.string.error_currency_mismatch)
+    ConflictReason.CLOUD_UNAVAILABLE -> UiText.Resource(R.string.error_cloud_unavailable)
+}
+
+fun AuthErrorReason.toUiText(): UiText = when (this) {
+    AuthErrorReason.INVALID_CREDENTIALS -> UiText.Resource(R.string.auth_error_invalid_credentials)
+    AuthErrorReason.INVALID_EMAIL -> UiText.Resource(R.string.auth_error_invalid_email)
+    AuthErrorReason.WEAK_PASSWORD -> UiText.Resource(R.string.auth_error_weak_password)
+    AuthErrorReason.EMAIL_IN_USE -> UiText.Resource(R.string.auth_error_email_in_use)
+    AuthErrorReason.USER_NOT_FOUND -> UiText.Resource(R.string.auth_error_user_not_found)
+    AuthErrorReason.ACCOUNT_DISABLED -> UiText.Resource(R.string.auth_error_account_disabled)
+    AuthErrorReason.ACCOUNT_EXISTS_WITH_DIFFERENT_CREDENTIAL -> UiText.Resource(R.string.auth_error_account_exists_with_different_credential)
+    AuthErrorReason.TOO_MANY_REQUESTS -> UiText.Resource(R.string.auth_error_too_many_requests)
+    AuthErrorReason.REQUIRES_RECENT_LOGIN -> UiText.Resource(R.string.auth_error_requires_recent_login)
+    AuthErrorReason.NETWORK -> UiText.Resource(R.string.auth_error_network)
+    AuthErrorReason.CANCELLED -> UiText.Resource(R.string.auth_error_cancelled)
+    AuthErrorReason.UNKNOWN -> UiText.Resource(R.string.auth_error_unknown)
 }
 
 fun ValidationIssue.toUiText(): UiText = error.toUiText()
@@ -43,4 +64,8 @@ fun ValidationError.toUiText(): UiText = when (this) {
     ValidationError.TARGET_DATE_NOT_FUTURE -> UiText.Resource(R.string.validation_target_date_not_future)
     ValidationError.PERIOD_REQUIRED -> UiText.Resource(R.string.validation_period_required)
     ValidationError.PERIOD_INVALID -> UiText.Resource(R.string.validation_period_invalid)
+    ValidationError.EMAIL_REQUIRED -> UiText.Resource(R.string.validation_email_required)
+    ValidationError.EMAIL_INVALID -> UiText.Resource(R.string.validation_email_invalid)
+    ValidationError.PASSWORD_REQUIRED -> UiText.Resource(R.string.validation_password_required)
+    ValidationError.PASSWORD_TOO_SHORT -> UiText.Resource(R.string.validation_password_too_short)
 }

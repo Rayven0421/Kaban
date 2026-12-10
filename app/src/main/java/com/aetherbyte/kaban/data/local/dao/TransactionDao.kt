@@ -32,6 +32,12 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE id = :id")
     fun getById(id: String): TransactionEntity?
 
+    @Query("SELECT * FROM transactions WHERE id = :id")
+    fun getByIdOrNull(id: String): TransactionEntity?
+
+    @Query("SELECT id FROM transactions WHERE goal_id = :goalId")
+    fun getTransactionIdsForGoal(goalId: String): List<String>
+
     @Query("""
         SELECT t.*, c.name AS categoryName, c.color_argb AS categoryColorArgb,
                c.icon_key AS categoryIconKey, g.name AS goalName
@@ -197,4 +203,19 @@ interface TransactionDao {
 
     @Query("SELECT COUNT(*) > 0 FROM transactions")
     fun hasAny(): Boolean
+
+    @Query("SELECT * FROM transactions WHERE sync_pending = 1")
+    fun pendingRows(): List<TransactionEntity>
+
+    @Query("UPDATE transactions SET sync_pending = 0 WHERE id = :id AND updated_at = :updatedAt")
+    fun markSynced(id: String, updatedAt: Long)
+
+    @Query("SELECT COUNT(*) FROM transactions WHERE sync_pending = 1")
+    fun pendingCount(): Flow<Int>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun upsertFromRemote(entity: TransactionEntity)
+
+    @Query("UPDATE transactions SET sync_pending = 1")
+    fun markAllPending()
 }

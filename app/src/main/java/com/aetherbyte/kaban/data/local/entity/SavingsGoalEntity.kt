@@ -9,7 +9,8 @@ import java.time.LocalDate
 @Entity(
     tableName = "savings_goals",
     indices = [
-        Index(value = ["is_archived"], name = "idx_goals_archived")
+        Index(value = ["is_archived"], name = "idx_goals_archived"),
+        Index(value = ["sync_pending"], name = "idx_goals_sync")
     ]
 )
 data class SavingsGoalEntity(
@@ -30,5 +31,7 @@ data class SavingsGoalEntity(
     @ColumnInfo(name = "created_at")
     val createdAt: Long,
     @ColumnInfo(name = "updated_at")
-    val updatedAt: Long
+    val updatedAt: Long,
+    @ColumnInfo(name = "sync_pending")
+    val syncPending: Boolean = true
 )

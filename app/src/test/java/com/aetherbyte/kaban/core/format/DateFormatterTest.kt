@@ -34,4 +34,10 @@ class DateFormatterTest {
         val result = DateFormatter.formatFull(date)
         assertEquals("6 Dec 2025", result)
     }
+
+    @Test
+    fun formatWeekdayShort_returnsShortWeekday() {
+        val tuesday = LocalDate.of(2026, 12, 1) // 2026-12-01 is a Tuesday
+        assertEquals("Tue", DateFormatter.formatWeekdayShort(tuesday))
+    }
 }

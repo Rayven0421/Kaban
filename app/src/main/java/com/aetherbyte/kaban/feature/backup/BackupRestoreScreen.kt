@@ -169,13 +169,14 @@ fun BackupRestoreContent(
                             style = MaterialTheme.typography.titleMedium
                         )
                         Text(
-                            text = stringResource(R.string.backup_import_card_desc),
+                            text = if (uiState.isSignedIn) stringResource(R.string.backup_blocked_signed_in) else stringResource(R.string.backup_import_card_desc),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = if (uiState.isSignedIn) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         KabanSecondaryButton(
                             text = stringResource(R.string.backup_import_button),
                             loading = uiState.isWorking,
+                            enabled = !uiState.isSignedIn,
                             onClick = onImportClick,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -194,13 +195,14 @@ fun BackupRestoreContent(
                             color = MaterialTheme.colorScheme.error
                         )
                         Text(
-                            text = stringResource(R.string.backup_delete_card_desc),
+                            text = if (uiState.isSignedIn) stringResource(R.string.backup_blocked_signed_in) else stringResource(R.string.backup_delete_card_desc),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         KabanDestructiveButton(
                             text = stringResource(R.string.backup_delete_button),
                             loading = uiState.isWorking,
+                            enabled = !uiState.isSignedIn,
                             onClick = onDeleteClick,
                             modifier = Modifier.fillMaxWidth()
                         )

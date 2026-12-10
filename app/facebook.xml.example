@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="facebook_app_id">REPLACE_ME</string>
+    <string name="facebook_client_token">REPLACE_ME</string>
+    <string name="fb_login_protocol_scheme">fbreplace_me</string>
+</resources>

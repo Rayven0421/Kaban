@@ -13,5 +13,6 @@ data class BackupRestoreUiState(
     val showReplaceConfirmDialog: Boolean = false,
     val showDeleteConfirmDialog: Boolean = false,
     val deleteTypedText: String = "",
+    val isSignedIn: Boolean = false,
     val error: UiText? = null
 )

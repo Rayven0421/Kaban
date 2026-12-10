@@ -26,7 +26,7 @@ fun TransactionEntity.toDomain(): Transaction = Transaction(
     updatedAt = updatedAt
 )
 
-fun Transaction.toEntity(): TransactionEntity = TransactionEntity(
+fun Transaction.toEntity(syncPending: Boolean = true): TransactionEntity = TransactionEntity(
     id = id,
     type = type,
     amountMinor = amountMinor,
@@ -36,7 +36,8 @@ fun Transaction.toEntity(): TransactionEntity = TransactionEntity(
     description = description,
     note = note,
     createdAt = createdAt,
-    updatedAt = updatedAt
+    updatedAt = updatedAt,
+    syncPending = syncPending
 )
 
 fun TransactionItemRow.toDomain(): TransactionItem = TransactionItem(

@@ -14,7 +14,7 @@ fun BudgetEntity.toDomain(): Budget = Budget(
     updatedAt = updatedAt
 )
 
-fun Budget.toEntity(): BudgetEntity = BudgetEntity(
+fun Budget.toEntity(syncPending: Boolean = true): BudgetEntity = BudgetEntity(
     id = id,
     periodType = periodType,
     categoryId = categoryId,
@@ -22,5 +22,6 @@ fun Budget.toEntity(): BudgetEntity = BudgetEntity(
     startDate = startDate,
     endDate = endDate,
     createdAt = createdAt,
-    updatedAt = updatedAt
+    updatedAt = updatedAt,
+    syncPending = syncPending
 )

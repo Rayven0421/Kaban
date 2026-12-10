@@ -22,6 +22,9 @@ interface BudgetDao {
     @Query("SELECT * FROM budgets WHERE id = :id")
     fun getById(id: String): BudgetEntity?
 
+    @Query("SELECT * FROM budgets WHERE id = :id")
+    fun getByIdOrNull(id: String): BudgetEntity?
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     fun insert(entity: BudgetEntity)
 
@@ -54,4 +57,19 @@ interface BudgetDao {
 
     @Query("DELETE FROM budgets")
     fun deleteAll()
+
+    @Query("SELECT * FROM budgets WHERE sync_pending = 1")
+    fun pendingRows(): List<BudgetEntity>
+
+    @Query("UPDATE budgets SET sync_pending = 0 WHERE id = :id AND updated_at = :updatedAt")
+    fun markSynced(id: String, updatedAt: Long)
+
+    @Query("SELECT COUNT(*) FROM budgets WHERE sync_pending = 1")
+    fun pendingCount(): Flow<Int>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun upsertFromRemote(entity: BudgetEntity)
+
+    @Query("UPDATE budgets SET sync_pending = 1")
+    fun markAllPending()
 }

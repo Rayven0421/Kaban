@@ -135,3 +135,29 @@ fun CategoriesTransactionsPreview() {
         }
     }
 }
+
+@Preview(name = "Auth Components Dark", showBackground = true)
+@Composable
+fun AuthComponentsPreviewDark() {
+    KabanTheme(themeMode = ThemeMode.DARK) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            SocialSignInButton(
+                provider = SocialProvider.GOOGLE,
+                onClick = {}
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            SocialSignInButton(
+                provider = SocialProvider.FACEBOOK,
+                onClick = {}
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            PasswordField(
+                value = "secret123",
+                onValueChange = {},
+                label = "Password"
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            AvatarInitial(name = "Alex")
+        }
+    }
+}

@@ -36,4 +36,14 @@ class PreferencesRepositoryImpl @Inject constructor(
     override suspend fun setBiometricEnabled(enabled: Boolean): AppResult<Unit> = safeCall {
         dataSource.setBiometricEnabled(enabled)
     }
+
+    override suspend fun setDisplayName(name: String?): AppResult<Unit> = safeCall {
+        dataSource.setDisplayName(name)
+    }
+
+    override suspend fun setWelcomeSeen(seen: Boolean): AppResult<Unit> = safeCall {
+        dataSource.setWelcomeSeen(seen)
+    }
+
+    override suspend fun deviceId(): String = dataSource.deviceId()
 }

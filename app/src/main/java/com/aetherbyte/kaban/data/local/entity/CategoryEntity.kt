@@ -10,7 +10,8 @@ import com.aetherbyte.kaban.domain.model.CategoryKind
     tableName = "categories",
     indices = [
         Index(value = ["kind", "name"], unique = true, name = "idx_categories_kind_name"),
-        Index(value = ["system_key"], unique = true, name = "idx_categories_system_key")
+        Index(value = ["system_key"], unique = true, name = "idx_categories_system_key"),
+        Index(value = ["sync_pending"], name = "idx_categories_sync")
     ]
 )
 data class CategoryEntity(
@@ -32,5 +33,7 @@ data class CategoryEntity(
     @ColumnInfo(name = "created_at")
     val createdAt: Long,
     @ColumnInfo(name = "updated_at")
-    val updatedAt: Long
+    val updatedAt: Long,
+    @ColumnInfo(name = "sync_pending")
+    val syncPending: Boolean = true
 )

@@ -12,4 +12,7 @@ interface PreferencesRepository {
     suspend fun setOnboardingCompleted(completed: Boolean = true): AppResult<Unit>
     suspend fun setLastBackupAt(epochMs: Long): AppResult<Unit>
     suspend fun setBiometricEnabled(enabled: Boolean): AppResult<Unit>
+    suspend fun setDisplayName(name: String?): AppResult<Unit>
+    suspend fun setWelcomeSeen(seen: Boolean = true): AppResult<Unit>
+    suspend fun deviceId(): String
 }

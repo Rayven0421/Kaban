@@ -29,6 +29,7 @@ import javax.inject.Inject
 class BackupRestoreViewModel @Inject constructor(
     private val dataManagementRepository: DataManagementRepository,
     private val preferencesRepository: PreferencesRepository,
+    private val authRepository: com.aetherbyte.kaban.domain.repository.AuthRepository,
     private val snackbarController: SnackbarController,
     private val clock: Clock
 ) : ViewModel() {
@@ -49,6 +50,11 @@ class BackupRestoreViewModel @Inject constructor(
                     UiText.Resource(R.string.backup_last_backup_never)
                 }
                 _uiState.update { it.copy(lastBackupFormatted = formatted) }
+            }
+        }
+        viewModelScope.launch {
+            authRepository.currentUser.collect { user ->
+                _uiState.update { it.copy(isSignedIn = user != null) }
             }
         }
     }

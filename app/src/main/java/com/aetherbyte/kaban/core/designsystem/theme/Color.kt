@@ -39,6 +39,15 @@ val LightOnPrimaryContainer = Color(0xFF2A1670)
 val LightError = Color(0xFFB53C20)
 val LightOnError = Color(0xFFFFFFFF)
 
+// Provider colors (SocialSignInButton)
+val GoogleDarkContainer = Color(0xFF131314)
+val GoogleDarkBorder = Color(0xFF8E918F)
+val GoogleDarkLabel = Color(0xFFE3E3E3)
+
+val GoogleLightContainer = Color(0xFFFFFFFF)
+val GoogleLightBorder = Color(0xFF747775)
+val GoogleLightLabel = Color(0xFF1F1F1F)
+
 val LightIncome = Color(0xFF0B7A4B)
 val LightSavings = Color(0xFF08707A)
 val LightWarning = Color(0xFF8A5A00)

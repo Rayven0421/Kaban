@@ -19,6 +19,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import com.aetherbyte.kaban.core.designsystem.components.EditorContainer
 import com.aetherbyte.kaban.domain.model.TransactionType
+import com.aetherbyte.kaban.feature.account.AccountScreen
+import com.aetherbyte.kaban.feature.account.EmailAuthScreen
 import com.aetherbyte.kaban.feature.backup.BackupRestoreScreen
 import com.aetherbyte.kaban.feature.budgets.BudgetsScreen
 import com.aetherbyte.kaban.feature.budgets.editor.BudgetEditorScreen
@@ -96,7 +98,11 @@ fun KabanNavHost(
                                 initialMonth = month.toString()
                             )
                         )
-                    }
+                    },
+                    onChartModeChange = viewModel::onChartModeChange,
+                    onPreviousChartWindow = viewModel::onPreviousChartWindow,
+                    onNextChartWindow = viewModel::onNextChartWindow,
+                    onSelectChartDate = viewModel::onSelectChartDate
                 )
             } else {
                 DashboardContent(
@@ -182,6 +188,7 @@ fun KabanNavHost(
         }
         composable<Route.More> {
             MoreScreen(
+                onNavigateToAccount = { navController.navigate(Route.Account) },
                 onNavigateToCategories = { navController.navigate(Route.Categories) },
                 onNavigateToReports = { navController.navigate(Route.Reports) },
                 onNavigateToBackupRestore = { navController.navigate(Route.BackupRestore) },
@@ -229,10 +236,36 @@ fun KabanNavHost(
                     uiState = uiState,
                     onThemeSelected = viewModel::onThemeSelected,
                     onBiometricToggled = viewModel::onBiometricToggled,
+                    onNavigateToAccount = { navController.navigate(Route.Account) },
+                    onEditNameClick = viewModel::onEditNameClick,
+                    onEditNameChange = viewModel::onEditNameChange,
+                    onSaveName = viewModel::onSaveName,
+                    onDismissEditNameDialog = viewModel::onDismissEditNameDialog,
                     onBack = { navController.popBackStack() }
                 )
             } else {
                 PlaceholderScreen("Settings", onBack = { navController.popBackStack() })
+            }
+        }
+        composable<Route.Account> {
+            if (isHiltAvailable()) {
+                AccountScreen(
+                    onBack = { navController.popBackStack() },
+                    onNavigateToEmailAuth = { mode -> navController.navigate(Route.EmailAuth(mode = mode)) }
+                )
+            } else {
+                PlaceholderScreen("Account", onBack = { navController.popBackStack() })
+            }
+        }
+        composable<Route.EmailAuth> {
+            if (isHiltAvailable()) {
+                EmailAuthScreen(
+                    onBack = { navController.popBackStack() },
+                    onSuccess = { navController.popBackStack() },
+                    onGoogleClick = {}
+                )
+            } else {
+                PlaceholderScreen("Email Auth", onBack = { navController.popBackStack() })
             }
         }
         composable<Route.About> {

@@ -34,6 +34,7 @@ import com.aetherbyte.kaban.core.common.SnackbarController
 import com.aetherbyte.kaban.core.common.SnackbarMessage
 import com.aetherbyte.kaban.core.designsystem.theme.KabanTheme
 import com.aetherbyte.kaban.domain.model.TransactionType
+import com.aetherbyte.kaban.feature.account.AuthFlow
 import com.aetherbyte.kaban.feature.main.LockScreen
 import com.aetherbyte.kaban.feature.main.MainUiState
 import com.aetherbyte.kaban.feature.main.MainViewModel
@@ -41,6 +42,8 @@ import com.aetherbyte.kaban.feature.onboarding.OnboardingScreen
 import com.aetherbyte.kaban.navigation.KabanNavHost
 import com.aetherbyte.kaban.navigation.KabanScaffold
 import com.aetherbyte.kaban.navigation.Route
+import com.aetherbyte.kaban.data.cloud.FacebookSignInProvider
+import com.aetherbyte.kaban.domain.repository.AuthRepository
 import com.aetherbyte.kaban.navigation.TopLevelDestination
 import com.aetherbyte.kaban.navigation.navigateToTab
 import dagger.hilt.android.AndroidEntryPoint
@@ -53,6 +56,12 @@ class MainActivity : FragmentActivity() {
 
     @Inject
     lateinit var snackbarController: SnackbarController
+
+    @Inject
+    lateinit var authRepository: AuthRepository
+
+    @Inject
+    lateinit var facebookSignInProvider: FacebookSignInProvider
 
     private val viewModel: MainViewModel by viewModels()
     private val shortcutDataState = MutableStateFlow<String?>(null)
@@ -97,13 +106,18 @@ class MainActivity : FragmentActivity() {
                                         promptBiometric(onSuccess = { isUnlocked = true })
                                     }
                                 )
+                            } else if (!state.welcomeSeen) {
+                                AuthFlow(
+                                    onFlowComplete = {}
+                                )
                             } else if (!state.onboardingCompleted) {
                                 OnboardingScreen()
                             } else {
                                 AppContent(
                                     snackbarMessages = snackbarController.messages,
                                     shortcutData = shortcutData,
-                                    onShortcutHandled = { shortcutDataState.value = null }
+                                    onShortcutHandled = { shortcutDataState.value = null },
+                                    authRepository = authRepository
                                 )
                             }
                         }
@@ -136,17 +150,25 @@ class MainActivity : FragmentActivity() {
         super.onNewIntent(intent)
         shortcutDataState.value = intent.dataString
     }
+
+    @Suppress("OVERRIDE_DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        facebookSignInProvider.onActivityResult(requestCode, resultCode, data)
+    }
 }
 
 @Composable
 private fun AppContent(
     snackbarMessages: Flow<SnackbarMessage>,
     shortcutData: String? = null,
-    onShortcutHandled: () -> Unit = {}
+    onShortcutHandled: () -> Unit = {},
+    authRepository: AuthRepository
 ) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
+    val currentUser by authRepository.currentUser.collectAsStateWithLifecycle(initialValue = null)
 
     LaunchedEffect(shortcutData) {
         when (shortcutData) {
@@ -161,11 +183,19 @@ private fun AppContent(
         }
     }
 
-    val currentTab = remember(currentDestination) {
-        TopLevelDestination.entries.firstOrNull { top ->
-            currentDestination?.hierarchy?.any { entry ->
-                entry.hasRoute(top.route::class)
-            } == true
+    val routeStr = currentDestination?.route ?: ""
+    val isAccountRoute = routeStr.contains("Account") || routeStr.contains("Route\$Account") || currentDestination?.hasRoute(Route.Account::class) == true
+    val isEmailAuthRoute = routeStr.contains("EmailAuth") || routeStr.contains("Route\$EmailAuth") || currentDestination?.hasRoute(Route.EmailAuth::class) == true
+
+    val currentTab = remember(currentDestination, currentUser) {
+        if ((isAccountRoute || isEmailAuthRoute) && currentUser == null) {
+            null
+        } else {
+            TopLevelDestination.entries.firstOrNull { top ->
+                currentDestination?.hierarchy?.any { entry ->
+                    entry.hasRoute(top.route::class)
+                } == true
+            }
         }
     }
 
@@ -181,12 +211,14 @@ private fun AppContent(
                 }
             }
     ) {
+        val showNavigation = !((isAccountRoute || isEmailAuthRoute) && currentUser == null)
         KabanScaffold(
             currentTab = currentTab,
             onSelectTab = { dest -> navController.navigateToTab(dest) },
             onAdd = { navController.navigate(Route.TransactionEditor()) },
             onOpenMore = { navController.navigateToTab(TopLevelDestination.MORE) },
-            snackbarMessages = snackbarMessages
+            snackbarMessages = snackbarMessages,
+            showNavigation = showNavigation
         ) {
             KabanNavHost(navController = navController)
         }

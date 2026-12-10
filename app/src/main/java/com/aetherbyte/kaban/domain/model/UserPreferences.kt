@@ -5,5 +5,7 @@ data class UserPreferences(
     val currencyCode: String = "PHP",
     val onboardingCompleted: Boolean = false,
     val lastBackupAtEpochMs: Long? = null,
-    val biometricEnabled: Boolean = false
+    val biometricEnabled: Boolean = false,
+    val displayName: String? = null,
+    val welcomeSeen: Boolean = false
 )

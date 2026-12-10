@@ -49,6 +49,7 @@ class DataManagementRepositoryImpl @Inject constructor(
     private val goalDao: SavingsGoalDao,
     private val validator: BackupValidator,
     private val preferencesRepository: PreferencesRepository,
+    private val authRepository: com.aetherbyte.kaban.domain.repository.AuthRepository,
     private val clock: Clock,
     @ApplicationContext private val context: Context,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher
@@ -133,6 +134,9 @@ class DataManagementRepositoryImpl @Inject constructor(
     }
 
     override suspend fun importBackup(input: InputStream, mode: ImportMode): AppResult<ImportSummary> = withContext(ioDispatcher) {
+        if (authRepository.currentUser.first() != null) {
+            return@withContext AppResult.Failure(AppError.Conflict(com.aetherbyte.kaban.core.common.ConflictReason.SIGNED_IN_BLOCKED))
+        }
         val decodeResult = BackupSerializer.decode(input)
         if (decodeResult is AppResult.Failure) {
             return@withContext decodeResult
@@ -342,6 +346,9 @@ class DataManagementRepositoryImpl @Inject constructor(
     }
 
     override suspend fun deleteAllData(): AppResult<Unit> = withContext(ioDispatcher) {
+        if (authRepository.currentUser.first() != null) {
+            return@withContext AppResult.Failure(AppError.Conflict(com.aetherbyte.kaban.core.common.ConflictReason.SIGNED_IN_BLOCKED))
+        }
         safeCall {
             database.withTransaction {
                 transactionDao.deleteAll()

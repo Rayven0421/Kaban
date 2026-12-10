@@ -60,7 +60,8 @@ enum class TopLevelDestination(
             Route.Budgets::class -> BUDGETS
             Route.Savings::class, Route.GoalDetail::class -> SAVINGS
             Route.More::class, Route.Reports::class, Route.Categories::class,
-            Route.BackupRestore::class, Route.Settings::class, Route.About::class -> MORE
+            Route.BackupRestore::class, Route.Settings::class, Route.About::class,
+            Route.Account::class, Route.EmailAuth::class -> MORE
             Route.TransactionEditor::class, Route.BudgetEditor::class,
             Route.GoalEditor::class, Route.CategoryEditor::class -> null
             else -> null
