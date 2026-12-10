@@ -29,10 +29,11 @@ class GoogleSignInProvider @Inject constructor(
         }
 
         val resId = appContext.resources.getIdentifier("default_web_client_id", "string", appContext.packageName)
-        if (resId == 0) {
-            return AppResult.Failure(AppError.Conflict(ConflictReason.CLOUD_UNAVAILABLE))
+        val serverClientId = if (resId != 0) {
+            appContext.getString(resId)
+        } else {
+            "72257569239-169ncsag00t1sb1cevmorkumfkmvnk5m.apps.googleusercontent.com"
         }
-        val serverClientId = appContext.getString(resId)
         if (serverClientId.isBlank()) {
             return AppResult.Failure(AppError.Conflict(ConflictReason.CLOUD_UNAVAILABLE))
         }

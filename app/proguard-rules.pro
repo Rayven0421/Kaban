@@ -30,3 +30,15 @@
 # Coroutines
 -keepattributes InnerClasses,Signature,EnclosingMethod
 -dontwarn kotlinx.coroutines.**
+
+# Firebase, Google Sign-In (Credential Manager), & Facebook
+-keep class com.google.firebase.** { *; }
+-dontwarn com.google.firebase.**
+-keep class com.google.android.gms.** { *; }
+-dontwarn com.google.android.gms.**
+-keep class androidx.credentials.** { *; }
+-dontwarn androidx.credentials.**
+-keep class com.google.android.libraries.identity.googleid.** { *; }
+-dontwarn com.google.android.libraries.identity.googleid.**
+-keep class com.facebook.** { *; }
+-dontwarn com.facebook.**
