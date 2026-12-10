@@ -326,6 +326,7 @@ fun KabanNavHost(
                     onDelete = viewModel::onDelete,
                     onDismissError = viewModel::onDismissError,
                     onCreateGoal = { navController.navigate(Route.GoalEditor()) },
+                    onCreateCategory = { kind -> navController.navigate(Route.CategoryEditor(kind = kind.name)) },
                     onClose = { navController.popBackStack() }
                 )
             } else {

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -33,6 +34,8 @@ import com.aetherbyte.kaban.core.common.ValidationField
 import com.aetherbyte.kaban.core.common.toUiText
 import com.aetherbyte.kaban.core.designsystem.asString
 import com.aetherbyte.kaban.core.designsystem.components.CategoryPicker
+import com.aetherbyte.kaban.core.designsystem.components.CategoryPickerBottomSheet
+import com.aetherbyte.kaban.core.designsystem.components.CategorySelectorField
 import com.aetherbyte.kaban.core.designsystem.components.ConfirmDialog
 import com.aetherbyte.kaban.core.designsystem.components.DateField
 import com.aetherbyte.kaban.core.designsystem.components.EditorContainer
@@ -44,6 +47,7 @@ import com.aetherbyte.kaban.core.designsystem.components.KabanTextField
 import com.aetherbyte.kaban.core.designsystem.components.MoneyField
 import com.aetherbyte.kaban.core.designsystem.components.SegmentOption
 import com.aetherbyte.kaban.core.designsystem.components.SegmentedTypeSelector
+import com.aetherbyte.kaban.domain.model.CategoryKind
 import com.aetherbyte.kaban.domain.model.TransactionType
 import com.aetherbyte.kaban.domain.money.MoneyFormatter
 import java.time.LocalDate
@@ -63,7 +67,8 @@ fun TransactionEditorScreen(
     onDismissError: () -> Unit,
     onCreateGoal: () -> Unit,
     onClose: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onCreateCategory: ((CategoryKind) -> Unit)? = null
 ) {
     var showDiscardDialog by remember { mutableStateOf(false) }
 
@@ -111,10 +116,12 @@ fun TransactionEditorScreen(
         onDismissError = onDismissError,
         onCreateGoal = onCreateGoal,
         onClose = handleClose,
+        onCreateCategory = onCreateCategory,
         modifier = modifier
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TransactionEditorContent(
     uiState: TransactionEditorUiState,
@@ -130,7 +137,8 @@ fun TransactionEditorContent(
     onDismissError: () -> Unit,
     onCreateGoal: () -> Unit,
     onClose: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onCreateCategory: ((CategoryKind) -> Unit)? = null
 ) {
     val title = if (uiState.isEditMode) {
         stringResource(R.string.editor_title_edit)
@@ -144,6 +152,11 @@ fun TransactionEditorContent(
         if (!uiState.isEditMode) {
             focusRequester.requestFocus()
         }
+    }
+
+    var showCategoryPickerSheet by remember { mutableStateOf(false) }
+    val selectedCategory = remember(uiState.categories, uiState.form.categoryId) {
+        uiState.categories.firstOrNull { it.id == uiState.form.categoryId }
     }
 
     EditorContainer(
@@ -379,36 +392,34 @@ fun TransactionEditorContent(
                     }
                 } else {
                     val categoryIssue = uiState.form.issues.firstOrNull { it.field == ValidationField.CATEGORY }
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        CategoryPicker(
-                            items = uiState.categories,
-                            selectedId = uiState.form.categoryId,
-                            onSelect = onCategorySelect,
-                            labelProvider = { it.name },
-                            iconKeyProvider = { it.iconKey },
-                            colorArgbProvider = { it.colorArgb },
-                            idProvider = { it.id },
-                            iconColorArgbProvider = { it.iconColorArgb }
-                        )
-                        if (categoryIssue != null) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(top = 4.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Error,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = categoryIssue.toUiText().asString(),
-                                    color = MaterialTheme.colorScheme.error,
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                            }
+                    CategorySelectorField(
+                        selectedCategory = selectedCategory,
+                        onClick = { showCategoryPickerSheet = true },
+                        error = categoryIssue?.toUiText(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    if (showCategoryPickerSheet) {
+                        val currentKind = when (uiState.form.type) {
+                            TransactionType.EXPENSE -> CategoryKind.EXPENSE
+                            TransactionType.INCOME -> CategoryKind.INCOME
+                            else -> CategoryKind.EXPENSE
                         }
+                        CategoryPickerBottomSheet(
+                            categories = uiState.categories,
+                            selectedCategoryId = uiState.form.categoryId,
+                            onCategorySelect = { category ->
+                                onCategorySelect(category.id)
+                                showCategoryPickerSheet = false
+                            },
+                            onDismissRequest = { showCategoryPickerSheet = false },
+                            onCreateCategory = onCreateCategory?.let {
+                                {
+                                    showCategoryPickerSheet = false
+                                    it(currentKind)
+                                }
+                            }
+                        )
                     }
                 }
 

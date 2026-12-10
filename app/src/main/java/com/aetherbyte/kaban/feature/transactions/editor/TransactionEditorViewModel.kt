@@ -4,7 +4,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import com.aetherbyte.kaban.R
 import com.aetherbyte.kaban.core.common.AppResult
 import com.aetherbyte.kaban.core.common.SnackbarController
 import com.aetherbyte.kaban.core.common.SnackbarMessage
@@ -28,6 +27,7 @@ import com.aetherbyte.kaban.domain.validation.TransactionValidator
 import com.aetherbyte.kaban.navigation.Route
 import com.aetherbyte.kaban.navigation.typeOrNull
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -63,6 +63,7 @@ class TransactionEditorViewModel @Inject constructor(
     val events = _events.receiveAsFlow()
 
     private var initialTransaction: Transaction? = null
+    private var categoryJob: Job? = null
 
     init {
         val initialDate = LocalDate.now(clock)
@@ -101,14 +102,7 @@ class TransactionEditorViewModel @Inject constructor(
             }
         }
 
-        viewModelScope.launch {
-            val kind = kindForType(_uiState.value.form.type)
-            if (kind != null) {
-                categoryRepository.observeByKind(kind, includeArchived = false).collect { cats ->
-                    _uiState.value = _uiState.value.copy(categories = cats)
-                }
-            }
-        }
+        updateCategoriesForType(initialType)
 
         if (transactionId != null) {
             viewModelScope.launch {
@@ -118,8 +112,7 @@ class TransactionEditorViewModel @Inject constructor(
                     _uiState.value = _uiState.value.copy(isLoading = false, notFound = true)
                 } else {
                     initialTransaction = tx
-                    val kind = kindForType(tx.type)
-                    val cats = if (kind != null) categoryRepository.observeByKind(kind, includeArchived = true).first() else emptyList()
+                    updateCategoriesForType(tx.type)
                     val loadedForm = TransactionFormState(
                         type = tx.type,
                         amountText = MoneyFormatter.toInputText(tx.amountMinor, _uiState.value.currency),
@@ -132,7 +125,6 @@ class TransactionEditorViewModel @Inject constructor(
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
                         isEditMode = true,
-                        categories = cats,
                         form = loadedForm,
                         hasUnsavedChanges = computeHasUnsavedChanges(loadedForm)
                     )
@@ -210,11 +202,14 @@ class TransactionEditorViewModel @Inject constructor(
     }
 
     private fun updateCategoriesForType(type: TransactionType) {
+        categoryJob?.cancel()
         val kind = kindForType(type)
         if (kind != null) {
-            viewModelScope.launch {
-                val cats = categoryRepository.observeByKind(kind, includeArchived = false).first()
-                _uiState.value = _uiState.value.copy(categories = cats)
+            val includeArchived = initialTransaction != null
+            categoryJob = viewModelScope.launch {
+                categoryRepository.observeByKind(kind, includeArchived = includeArchived).collect { cats ->
+                    _uiState.value = _uiState.value.copy(categories = cats)
+                }
             }
         } else {
             _uiState.value = _uiState.value.copy(categories = emptyList())
