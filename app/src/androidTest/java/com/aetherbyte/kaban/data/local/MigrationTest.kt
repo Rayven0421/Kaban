@@ -42,4 +42,15 @@ class MigrationTest {
         assertTrue(tableCursor.moveToFirst())
         tableCursor.close()
     }
+
+    @Test
+    fun migrate3To4() {
+        var db = helper.createDatabase(TEST_DB, 3)
+        db.close()
+
+        db = helper.runMigrationsAndValidate(TEST_DB, 4, true, KabanDatabase.MIGRATION_3_4)
+        val tableCursor = db.query("SELECT name FROM sqlite_master WHERE type='table' AND name='journal_entries'")
+        assertTrue(tableCursor.moveToFirst())
+        tableCursor.close()
+    }
 }

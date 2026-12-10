@@ -79,9 +79,9 @@ abstract class KabanDatabase : RoomDatabase() {
                             "FOREIGN KEY(linked_goal_id) REFERENCES savings_goals(id) ON DELETE SET NULL, " +
                             "FOREIGN KEY(linked_transaction_id) REFERENCES transactions(id) ON DELETE SET NULL)"
                 )
-                database.execSQL("CREATE INDEX IF NOT EXISTS idx_journal_entry_date ON journal_entries(entry_date)")
-                database.execSQL("CREATE INDEX IF NOT EXISTS idx_journal_goal_id ON journal_entries(linked_goal_id)")
-                database.execSQL("CREATE INDEX IF NOT EXISTS idx_journal_tx_id ON journal_entries(linked_transaction_id)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_journal_entries_entry_date ON journal_entries(entry_date)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_journal_entries_linked_goal_id ON journal_entries(linked_goal_id)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_journal_entries_linked_transaction_id ON journal_entries(linked_transaction_id)")
             }
         }
     }
