@@ -67,10 +67,7 @@ fun TransactionEditorScreen(
 ) {
     var showDiscardDialog by remember { mutableStateOf(false) }
 
-    val hasUnsavedChanges = uiState.hasUnsavedChanges ||
-            uiState.form.amountText.isNotBlank() ||
-            uiState.form.description.isNotBlank() ||
-            !uiState.form.note.isNullOrBlank()
+    val hasUnsavedChanges = uiState.hasUnsavedChanges
 
     val handleClose = {
         if (hasUnsavedChanges) {

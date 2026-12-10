@@ -68,17 +68,28 @@ class TransactionEditorViewModel @Inject constructor(
         val initialDate = LocalDate.now(clock)
         val initialType = typeArg ?: TransactionType.EXPENSE
 
+        val initialForm = _uiState.value.form.copy(
+            type = initialType,
+            date = initialDate,
+            goalId = goalArg
+        )
         _uiState.value = _uiState.value.copy(
-            form = _uiState.value.form.copy(
-                type = initialType,
-                date = initialDate,
-                goalId = goalArg
-            )
+            form = initialForm,
+            hasUnsavedChanges = computeHasUnsavedChanges(initialForm)
         )
 
         viewModelScope.launch {
             preferencesRepository.preferences.collect { prefs ->
                 _uiState.value = _uiState.value.copy(currency = SupportedCurrencies.byCode(prefs.currencyCode))
+                initialTransaction?.let { tx ->
+                    val newForm = _uiState.value.form.copy(
+                        amountText = MoneyFormatter.toInputText(tx.amountMinor, _uiState.value.currency)
+                    )
+                    _uiState.value = _uiState.value.copy(
+                        form = newForm,
+                        hasUnsavedChanges = computeHasUnsavedChanges(newForm)
+                    )
+                }
             }
         }
 
@@ -109,24 +120,55 @@ class TransactionEditorViewModel @Inject constructor(
                     initialTransaction = tx
                     val kind = kindForType(tx.type)
                     val cats = if (kind != null) categoryRepository.observeByKind(kind, includeArchived = true).first() else emptyList()
+                    val loadedForm = TransactionFormState(
+                        type = tx.type,
+                        amountText = MoneyFormatter.toInputText(tx.amountMinor, _uiState.value.currency),
+                        categoryId = tx.categoryId,
+                        goalId = tx.goalId,
+                        date = tx.occurredOn,
+                        description = tx.description,
+                        note = tx.note ?: ""
+                    )
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
                         isEditMode = true,
                         categories = cats,
-                        form = TransactionFormState(
-                            type = tx.type,
-                            amountText = MoneyFormatter.toInputText(tx.amountMinor, _uiState.value.currency),
-                            categoryId = tx.categoryId,
-                            goalId = tx.goalId,
-                            date = tx.occurredOn,
-                            description = tx.description,
-                            note = tx.note ?: ""
-                        )
+                        form = loadedForm,
+                        hasUnsavedChanges = computeHasUnsavedChanges(loadedForm)
                     )
                     updateSavedInGoal(tx.goalId)
                 }
             }
         }
+    }
+
+    private fun computeHasUnsavedChanges(form: TransactionFormState): Boolean {
+        val initial = initialTransaction
+        if (initial != null) {
+            val initialAmountText = MoneyFormatter.toInputText(initial.amountMinor, _uiState.value.currency)
+            return form.type != initial.type ||
+                    form.amountText != initialAmountText ||
+                    form.categoryId != initial.categoryId ||
+                    form.goalId != initial.goalId ||
+                    form.date != initial.occurredOn ||
+                    form.description != initial.description ||
+                    form.note != (initial.note ?: "")
+        } else {
+            return form.amountText.isNotBlank() ||
+                    form.description.isNotBlank() ||
+                    !form.note.isNullOrBlank() ||
+                    form.categoryId != null
+        }
+    }
+
+    private fun updateForm(update: (TransactionFormState) -> TransactionFormState) {
+        val currentForm = _uiState.value.form
+        val newForm = update(currentForm)
+        val hasChanges = computeHasUnsavedChanges(newForm)
+        _uiState.value = _uiState.value.copy(
+            form = newForm,
+            hasUnsavedChanges = hasChanges
+        )
     }
 
     private fun kindForType(type: TransactionType): CategoryKind? = when (type) {
@@ -156,13 +198,13 @@ class TransactionEditorViewModel @Inject constructor(
             null
         }
 
-        _uiState.value = _uiState.value.copy(
-            form = currentForm.copy(
+        updateForm {
+            it.copy(
                 type = newType,
                 categoryId = newCategoryId,
                 goalId = newGoalId
             )
-        )
+        }
         updateCategoriesForType(newType)
         viewModelScope.launch { updateSavedInGoal(newGoalId) }
     }
@@ -180,32 +222,77 @@ class TransactionEditorViewModel @Inject constructor(
     }
 
     fun onAmountChange(amountText: String) {
-        _uiState.value = _uiState.value.copy(form = _uiState.value.form.copy(amountText = amountText, issues = _uiState.value.form.issues.filter { it.field != ValidationField.AMOUNT }))
+        updateForm {
+            it.copy(
+                amountText = amountText,
+                issues = it.issues.filter { issue -> issue.field != ValidationField.AMOUNT }
+            )
+        }
     }
 
     fun onCategorySelect(categoryId: String) {
-        _uiState.value = _uiState.value.copy(form = _uiState.value.form.copy(categoryId = categoryId, issues = _uiState.value.form.issues.filter { it.field != ValidationField.CATEGORY }))
+        updateForm {
+            it.copy(
+                categoryId = categoryId,
+                issues = it.issues.filter { issue -> issue.field != ValidationField.CATEGORY }
+            )
+        }
     }
 
     fun onGoalSelect(goalId: String) {
-        _uiState.value = _uiState.value.copy(form = _uiState.value.form.copy(goalId = goalId, issues = _uiState.value.form.issues.filter { it.field != ValidationField.GOAL }))
+        updateForm {
+            it.copy(
+                goalId = goalId,
+                issues = it.issues.filter { issue -> issue.field != ValidationField.GOAL }
+            )
+        }
         viewModelScope.launch { updateSavedInGoal(goalId) }
     }
 
     fun onDateChange(date: LocalDate) {
-        _uiState.value = _uiState.value.copy(form = _uiState.value.form.copy(date = date, issues = _uiState.value.form.issues.filter { it.field != ValidationField.DATE }))
+        updateForm {
+            it.copy(
+                date = date,
+                issues = it.issues.filter { issue -> issue.field != ValidationField.DATE }
+            )
+        }
     }
 
     fun onDescriptionChange(description: String) {
-        _uiState.value = _uiState.value.copy(form = _uiState.value.form.copy(description = description, issues = _uiState.value.form.issues.filter { it.field != ValidationField.DESCRIPTION }))
+        updateForm {
+            it.copy(
+                description = description,
+                issues = it.issues.filter { issue -> issue.field != ValidationField.DESCRIPTION }
+            )
+        }
     }
 
     fun onNoteChange(note: String) {
-        _uiState.value = _uiState.value.copy(form = _uiState.value.form.copy(note = note, issues = _uiState.value.form.issues.filter { it.field != ValidationField.NOTE }))
+        updateForm {
+            it.copy(
+                note = note,
+                issues = it.issues.filter { issue -> issue.field != ValidationField.NOTE }
+            )
+        }
     }
 
     fun onDismissError() {
         _uiState.value = _uiState.value.copy(form = _uiState.value.form.copy(generalError = null))
+    }
+
+    fun onDelete() {
+        if (transactionId == null) return
+        viewModelScope.launch {
+            val result = transactionRepository.delete(transactionId)
+            when (result) {
+                is AppResult.Success -> {
+                    _events.send(EditorEvent.Close)
+                }
+                is AppResult.Failure -> {
+                    snackbarController.show(SnackbarMessage(result.error.toUiText()))
+                }
+            }
+        }
     }
 
     fun onSave(addAnother: Boolean) {
@@ -249,58 +336,29 @@ class TransactionEditorViewModel @Inject constructor(
 
             when (result) {
                 is AppResult.Success -> {
-                    if (state.isEditMode) {
-                        _events.send(EditorEvent.Close)
+                    if (addAnother) {
+                        initialTransaction = null
+                        val freshForm = TransactionFormState(
+                            type = form.type,
+                            date = LocalDate.now(clock)
+                        )
+                        _uiState.value = _uiState.value.copy(
+                            isEditMode = false,
+                            addedCount = state.addedCount + 1,
+                            form = freshForm,
+                            hasUnsavedChanges = computeHasUnsavedChanges(freshForm)
+                        )
                     } else {
-                        if (addAnother) {
-                            _uiState.value = state.copy(
-                                form = TransactionFormState(
-                                    type = form.type,
-                                    date = form.date,
-                                    categoryId = form.categoryId,
-                                    goalId = form.goalId
-                                ),
-                                addedCount = state.addedCount + 1
-                            )
-                        } else {
-                            _events.send(EditorEvent.Close)
-                        }
+                        _events.send(EditorEvent.Close)
                     }
                 }
                 is AppResult.Failure -> {
-                    _uiState.value = state.copy(
-                        form = form.copy(isSaving = false, generalError = result.error.toUiText())
-                    )
-                    snackbarController.show(SnackbarMessage(result.error.toUiText()))
-                }
-            }
-        }
-    }
-
-    fun onDelete() {
-        val state = _uiState.value
-        if (!state.isEditMode || transactionId == null) return
-
-        viewModelScope.launch {
-            when (val delResult = transactionRepository.delete(transactionId)) {
-                is AppResult.Success -> {
-                    val deleted = delResult.value
-                    snackbarController.show(
-                        SnackbarMessage(
-                            text = UiText.Plain("Transaction deleted"),
-                            actionLabel = UiText.Resource(R.string.action_undo),
-                            onAction = {
-                                transactionRepository.restore(deleted)
-                            }
+                    _uiState.value = _uiState.value.copy(
+                        form = form.copy(
+                            isSaving = false,
+                            generalError = result.error.toUiText()
                         )
                     )
-                    _events.send(EditorEvent.Close)
-                }
-                is AppResult.Failure -> {
-                    _uiState.value = state.copy(
-                        form = state.form.copy(generalError = delResult.error.toUiText())
-                    )
-                    snackbarController.show(SnackbarMessage(delResult.error.toUiText()))
                 }
             }
         }
