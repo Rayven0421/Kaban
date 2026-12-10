@@ -7,6 +7,7 @@ data class TransactionItemRow(
     @Embedded val transaction: TransactionEntity,
     val categoryName: String?,
     val categoryColorArgb: Int?,
+    val categoryIconColorArgb: Int? = null,
     val categoryIconKey: String?,
     val goalName: String?
 )

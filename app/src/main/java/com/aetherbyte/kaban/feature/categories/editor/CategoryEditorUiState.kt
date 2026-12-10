@@ -10,6 +10,8 @@ data class CategoryEditorUiState(
     val notFound: Boolean = false,
     val name: String = "",
     val colorArgb: Int = ColorPalette.colors[0],
+    val iconColorArgb: Int? = null,
+    val isSeparateColors: Boolean = false,
     val iconKey: String = "category",
     val issue: ValidationIssue? = null,
     val generalError: UiText? = null,

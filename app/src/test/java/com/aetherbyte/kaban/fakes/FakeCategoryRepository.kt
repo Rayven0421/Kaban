@@ -68,7 +68,8 @@ class FakeCategoryRepository(
             isArchived = false,
             sortOrder = categoriesState.value.size,
             createdAt = System.currentTimeMillis(),
-            updatedAt = System.currentTimeMillis()
+            updatedAt = System.currentTimeMillis(),
+            iconColorArgb = input.iconColorArgb
         )
         categoriesState.value = categoriesState.value + newCat
         return AppResult.Success(newCat)
@@ -93,6 +94,7 @@ class FakeCategoryRepository(
             name = trimmedName,
             colorArgb = input.colorArgb,
             iconKey = input.iconKey,
+            iconColorArgb = input.iconColorArgb,
             updatedAt = System.currentTimeMillis()
         )
         categoriesState.value = categoriesState.value.map { if (it.id == id) updated else it }

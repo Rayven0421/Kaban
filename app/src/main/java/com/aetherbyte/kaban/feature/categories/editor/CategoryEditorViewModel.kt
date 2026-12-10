@@ -55,6 +55,8 @@ class CategoryEditorViewModel @Inject constructor(
                         isEditMode = true,
                         name = category.name,
                         colorArgb = category.colorArgb,
+                        iconColorArgb = category.iconColorArgb,
+                        isSeparateColors = category.iconColorArgb != null,
                         iconKey = category.iconKey
                     )
                 }
@@ -74,6 +76,17 @@ class CategoryEditorViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(colorArgb = colorArgb)
     }
 
+    fun onIconColorSelect(iconColorArgb: Int) {
+        _uiState.value = _uiState.value.copy(iconColorArgb = iconColorArgb)
+    }
+
+    fun onSeparateColorsToggle(enabled: Boolean) {
+        _uiState.value = _uiState.value.copy(
+            isSeparateColors = enabled,
+            iconColorArgb = if (enabled) (_uiState.value.iconColorArgb ?: _uiState.value.colorArgb) else null
+        )
+    }
+
     fun onIconSelect(iconKey: String) {
         _uiState.value = _uiState.value.copy(iconKey = iconKey)
     }
@@ -82,11 +95,18 @@ class CategoryEditorViewModel @Inject constructor(
         val state = _uiState.value
         val nameTrimmed = state.name.trim()
         val targetKind = kindArg ?: CategoryKind.EXPENSE
+        val targetIconColor = if (state.isSeparateColors) (state.iconColorArgb ?: state.colorArgb) else null
 
         viewModelScope.launch {
             if (state.isEditMode && categoryId != null) {
                 val existing = categoryRepository.getById(categoryId) ?: return@launch
-                val input = CategoryInput(name = nameTrimmed, kind = existing.kind, colorArgb = state.colorArgb, iconKey = state.iconKey)
+                val input = CategoryInput(
+                    name = nameTrimmed,
+                    kind = existing.kind,
+                    colorArgb = state.colorArgb,
+                    iconColorArgb = targetIconColor,
+                    iconKey = state.iconKey
+                )
                 val issues = categoryValidator.validate(input)
                 if (issues.isNotEmpty()) {
                     _uiState.value = state.copy(issue = issues.first())
@@ -108,7 +128,13 @@ class CategoryEditorViewModel @Inject constructor(
                     }
                 }
             } else {
-                val input = CategoryInput(name = nameTrimmed, kind = targetKind, colorArgb = state.colorArgb, iconKey = state.iconKey)
+                val input = CategoryInput(
+                    name = nameTrimmed,
+                    kind = targetKind,
+                    colorArgb = state.colorArgb,
+                    iconColorArgb = targetIconColor,
+                    iconKey = state.iconKey
+                )
                 val issues = categoryValidator.validate(input)
                 if (issues.isNotEmpty()) {
                     _uiState.value = state.copy(issue = issues.first())

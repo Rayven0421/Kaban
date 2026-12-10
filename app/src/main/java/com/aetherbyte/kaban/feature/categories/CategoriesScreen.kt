@@ -172,6 +172,7 @@ fun CategoryRow(
                 CategoryIcon(
                     iconKey = category.iconKey,
                     colorArgb = category.colorArgb,
+                    iconColorArgb = category.iconColorArgb,
                     size = 40.dp
                 )
                 Spacer(modifier = Modifier.width(12.dp))

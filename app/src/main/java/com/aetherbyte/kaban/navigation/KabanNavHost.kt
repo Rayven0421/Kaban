@@ -368,6 +368,8 @@ fun KabanNavHost(
                     uiState = uiState,
                     onNameChange = viewModel::onNameChange,
                     onColorSelect = viewModel::onColorSelect,
+                    onIconColorSelect = viewModel::onIconColorSelect,
+                    onSeparateColorsToggle = viewModel::onSeparateColorsToggle,
                     onIconSelect = viewModel::onIconSelect,
                     onSave = viewModel::onSave,
                     onClose = { navController.popBackStack() }

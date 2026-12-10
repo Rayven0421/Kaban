@@ -387,7 +387,8 @@ fun TransactionEditorContent(
                             labelProvider = { it.name },
                             iconKeyProvider = { it.iconKey },
                             colorArgbProvider = { it.colorArgb },
-                            idProvider = { it.id }
+                            idProvider = { it.id },
+                            iconColorArgbProvider = { it.iconColorArgb }
                         )
                         if (categoryIssue != null) {
                             Row(

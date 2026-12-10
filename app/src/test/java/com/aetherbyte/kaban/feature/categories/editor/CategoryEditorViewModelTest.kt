@@ -103,4 +103,73 @@ class CategoryEditorViewModelTest {
         val state = viewModel.uiState.value
         assertTrue(state.notFound)
     }
+
+    @Test
+    fun testColorAndIconCustomizationAndSave() = runTest {
+        val customColor = 0xFFA78BFA.toInt()
+        val customIcon = "shopping_bag"
+
+        val savedStateHandle = SavedStateHandle(mapOf("kind" to "EXPENSE", "categoryId" to null))
+        val viewModel = CategoryEditorViewModel(
+            savedStateHandle = savedStateHandle,
+            categoryRepository = categoryRepo,
+            categoryValidator = validator,
+            snackbarController = snackbarController
+        )
+
+        viewModel.onNameChange("Shopping")
+        viewModel.onColorSelect(customColor)
+        viewModel.onIconSelect(customIcon)
+
+        val state = viewModel.uiState.value
+        assertEquals("Shopping", state.name)
+        assertEquals(customColor, state.colorArgb)
+        assertEquals(customIcon, state.iconKey)
+
+        viewModel.events.test {
+            viewModel.onSave()
+            assertEquals(CategoryEditorEvent.Close, awaitItem())
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        val categories = categoryRepo.observeByKind(CategoryKind.EXPENSE).first()
+        val created = categories.first { it.name == "Shopping" }
+        assertEquals(customColor, created.colorArgb)
+        assertEquals(customIcon, created.iconKey)
+    }
+
+    @Test
+    fun testSeparateBackgroundAndIconColors() = runTest {
+        val bgColor = 0xFF3A2A80.toInt()
+        val iconColor = 0xFF4ADE9A.toInt()
+
+        val savedStateHandle = SavedStateHandle(mapOf("kind" to "EXPENSE", "categoryId" to null))
+        val viewModel = CategoryEditorViewModel(
+            savedStateHandle = savedStateHandle,
+            categoryRepository = categoryRepo,
+            categoryValidator = validator,
+            snackbarController = snackbarController
+        )
+
+        viewModel.onNameChange("Utilities")
+        viewModel.onColorSelect(bgColor)
+        viewModel.onSeparateColorsToggle(true)
+        viewModel.onIconColorSelect(iconColor)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.isSeparateColors)
+        assertEquals(bgColor, state.colorArgb)
+        assertEquals(iconColor, state.iconColorArgb)
+
+        viewModel.events.test {
+            viewModel.onSave()
+            assertEquals(CategoryEditorEvent.Close, awaitItem())
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        val categories = categoryRepo.observeByKind(CategoryKind.EXPENSE).first()
+        val created = categories.first { it.name == "Utilities" }
+        assertEquals(bgColor, created.colorArgb)
+        assertEquals(iconColor, created.iconColorArgb)
+    }
 }

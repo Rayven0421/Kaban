@@ -22,6 +22,8 @@ data class CategoryEntity(
     val kind: CategoryKind,
     @ColumnInfo(name = "color_argb")
     val colorArgb: Int,
+    @ColumnInfo(name = "icon_color_argb")
+    val iconColorArgb: Int? = null,
     @ColumnInfo(name = "icon_key")
     val iconKey: String,
     @ColumnInfo(name = "system_key")

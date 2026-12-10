@@ -73,12 +73,14 @@ fun CategoryIcon(
     iconKey: String,
     colorArgb: Int,
     modifier: Modifier = Modifier,
-    size: Dp = 40.dp
+    size: Dp = 40.dp,
+    iconColorArgb: Int? = null
 ) {
     val isDark = isSystemInDarkTheme()
     val baseColor = Color(colorArgb)
     val alpha = if (isDark) 0.2f else 0.16f
     val circleColor = baseColor.copy(alpha = alpha)
+    val iconTint = if (iconColorArgb != null) Color(iconColorArgb) else baseColor
 
     Box(
         modifier = modifier
@@ -90,7 +92,7 @@ fun CategoryIcon(
         Icon(
             imageVector = IconKeys.iconFor(iconKey),
             contentDescription = null,
-            tint = baseColor,
+            tint = iconTint,
             modifier = Modifier.size(size * 0.55f)
         )
     }
@@ -103,7 +105,8 @@ fun CategoryChip(
     colorArgb: Int,
     selected: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    iconColorArgb: Int? = null
 ) {
     val backgroundColor = if (selected) {
         MaterialTheme.colorScheme.primaryContainer
@@ -132,7 +135,7 @@ fun CategoryChip(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
-            CategoryIcon(iconKey = iconKey, colorArgb = colorArgb, size = 24.dp)
+            CategoryIcon(iconKey = iconKey, colorArgb = colorArgb, iconColorArgb = iconColorArgb, size = 24.dp)
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = label,
@@ -153,7 +156,8 @@ fun <T> CategoryPicker(
     iconKeyProvider: (T) -> String,
     colorArgbProvider: (T) -> Int,
     idProvider: (T) -> String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    iconColorArgbProvider: ((T) -> Int?)? = null
 ) {
     FlowRow(
         modifier = modifier,
@@ -166,6 +170,7 @@ fun <T> CategoryPicker(
                 label = labelProvider(item),
                 iconKey = iconKeyProvider(item),
                 colorArgb = colorArgbProvider(item),
+                iconColorArgb = iconColorArgbProvider?.invoke(item),
                 selected = id == selectedId,
                 onClick = { onSelect(id) }
             )
@@ -218,8 +223,12 @@ fun ColorPaletteGrid(
 fun IconGrid(
     selectedIconKey: String,
     onSelect: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    selectedColorArgb: Int = ColorPalette.colors[0],
+    selectedIconColorArgb: Int? = null
 ) {
+    val isDark = isSystemInDarkTheme()
+
     FlowRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -227,19 +236,48 @@ fun IconGrid(
     ) {
         IconKeys.map.keys.forEach { iconKey ->
             val isSelected = iconKey == selectedIconKey
+            val categoryColor = Color(selectedColorArgb)
+            val customIconColor = selectedIconColorArgb?.let { Color(it) }
+
+            val containerColor = if (isSelected) {
+                categoryColor.copy(alpha = if (isDark) 0.25f else 0.2f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            }
+
+            val iconTint = if (isSelected) {
+                customIconColor ?: categoryColor
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            }
+
+            val borderColor = if (isSelected) {
+                categoryColor
+            } else {
+                Color.Transparent
+            }
+
             Surface(
                 modifier = Modifier
                     .size(48.dp)
                     .clip(MaterialTheme.shapes.small)
                     .clickable { onSelect(iconKey) },
                 shape = MaterialTheme.shapes.small,
-                color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
+                color = containerColor
             ) {
-                Box(contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = Modifier
+                        .border(
+                            width = if (isSelected) 2.dp else 0.dp,
+                            color = borderColor,
+                            shape = MaterialTheme.shapes.small
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
                     Icon(
                         imageVector = IconKeys.iconFor(iconKey),
                         contentDescription = iconKey,
-                        tint = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                        tint = iconTint,
                         modifier = Modifier.size(24.dp)
                     )
                 }

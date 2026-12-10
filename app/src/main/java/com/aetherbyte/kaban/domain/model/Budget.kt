@@ -26,6 +26,7 @@ data class BudgetProgress(
     val categoryName: String? = null,
     val categoryColorArgb: Int? = null,
     val categoryIconKey: String? = null,
+    val categoryIconColorArgb: Int? = null,
     val periodRange: DateRange,
     val spentMinor: Long,
     val remainingMinor: Long,

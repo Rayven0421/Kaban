@@ -20,7 +20,8 @@ data class TransactionItem(
     val categoryName: String? = null,
     val categoryColorArgb: Int? = null,
     val categoryIconKey: String? = null,
-    val goalName: String? = null
+    val goalName: String? = null,
+    val categoryIconColorArgb: Int? = null
 )
 
 data class TransactionInput(

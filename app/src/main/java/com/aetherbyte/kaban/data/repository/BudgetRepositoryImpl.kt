@@ -99,6 +99,7 @@ class BudgetRepositoryImpl @Inject constructor(
                             categoryName = cat?.name,
                             categoryColorArgb = cat?.colorArgb,
                             categoryIconKey = cat?.iconKey,
+                            categoryIconColorArgb = cat?.iconColorArgb,
                             spentMinor = spent,
                             month = month,
                             today = today

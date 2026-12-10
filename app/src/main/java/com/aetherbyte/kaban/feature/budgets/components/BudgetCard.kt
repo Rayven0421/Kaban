@@ -135,7 +135,8 @@ fun BudgetCard(
             ) {
                 CategoryIcon(
                     iconKey = iconKey,
-                    colorArgb = colorArgb
+                    colorArgb = colorArgb,
+                    iconColorArgb = progress.categoryIconColorArgb
                 )
                 Spacer(modifier = Modifier.width(KabanTheme.spacing.m))
                 Text(

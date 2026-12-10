@@ -19,7 +19,8 @@ class BudgetCalculator @Inject constructor() {
         categoryIconKey: String?,
         spentMinor: Long,
         month: YearMonth,
-        today: LocalDate
+        today: LocalDate,
+        categoryIconColorArgb: Int? = null
     ): BudgetProgress {
         val periodRange = when (budget.periodType) {
             BudgetPeriodType.MONTHLY -> PeriodResolver.monthRange(month)
@@ -45,6 +46,7 @@ class BudgetCalculator @Inject constructor() {
             categoryName = categoryName,
             categoryColorArgb = categoryColorArgb,
             categoryIconKey = categoryIconKey,
+            categoryIconColorArgb = categoryIconColorArgb,
             periodRange = periodRange,
             spentMinor = spentMinor,
             remainingMinor = remainingMinor,

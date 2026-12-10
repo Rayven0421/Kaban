@@ -27,7 +27,7 @@ import com.aetherbyte.kaban.data.local.entity.TransactionEntity
         PendingDeletionEntity::class,
         JournalEntryEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -82,6 +82,12 @@ abstract class KabanDatabase : RoomDatabase() {
                 database.execSQL("CREATE INDEX IF NOT EXISTS index_journal_entries_entry_date ON journal_entries(entry_date)")
                 database.execSQL("CREATE INDEX IF NOT EXISTS index_journal_entries_linked_goal_id ON journal_entries(linked_goal_id)")
                 database.execSQL("CREATE INDEX IF NOT EXISTS index_journal_entries_linked_transaction_id ON journal_entries(linked_transaction_id)")
+            }
+        }
+
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE categories ADD COLUMN icon_color_argb INTEGER")
             }
         }
     }

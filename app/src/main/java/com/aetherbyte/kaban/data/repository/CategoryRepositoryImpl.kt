@@ -73,6 +73,7 @@ class CategoryRepositoryImpl @Inject constructor(
                 name = trimmedName,
                 kind = input.kind,
                 colorArgb = input.colorArgb,
+                iconColorArgb = input.iconColorArgb,
                 iconKey = input.iconKey,
                 systemKey = null,
                 isArchived = false,
@@ -113,6 +114,7 @@ class CategoryRepositoryImpl @Inject constructor(
             val updated = existing.copy(
                 name = trimmedName,
                 colorArgb = input.colorArgb,
+                iconColorArgb = input.iconColorArgb,
                 iconKey = input.iconKey,
                 updatedAt = now,
                 syncPending = true

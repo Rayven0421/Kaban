@@ -117,6 +117,22 @@
     <string name="editor_category_name">Name</string>
     <string name="editor_category_colour">Colour</string>
     <string name="editor_category_icon">Icon</string>
+    <string name="editor_category_preview">Preview</string>
+    <string name="color_picker_title">Choose colour</string>
+    <string name="color_picker_hue">Hue</string>
+    <string name="color_picker_hex">Hexadecimal</string>
+    <string name="color_picker_rgb">RGB values</string>
+    <string name="color_picker_red">R</string>
+    <string name="color_picker_green">G</string>
+    <string name="color_picker_blue">B</string>
+    <string name="color_picker_preset">Preset colours</string>
+    <string name="color_picker_custom">Custom colour</string>
+    <string name="color_picker_reset">Reset</string>
+    <string name="color_picker_invalid_hex">Invalid hex code</string>
+    <string name="color_picker_select">Select</string>
+    <string name="editor_category_separate_colors">Customise background and icon colours separately</string>
+    <string name="editor_category_bg_colour">Background colour</string>
+    <string name="editor_category_icon_colour">Icon colour</string>
 
     <!-- Transaction editor -->
     <string name="editor_title_new">New transaction</string>

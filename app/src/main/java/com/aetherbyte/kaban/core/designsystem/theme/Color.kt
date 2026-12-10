@@ -2,6 +2,7 @@ package com.aetherbyte.kaban.core.designsystem.theme
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 
 // Dark theme tokens
 val DarkBackground = Color(0xFF121116)
@@ -92,3 +93,86 @@ val CategoryPalette = listOf(
     Color(0xFF8E7CC3),
     Color(0xFF4DB6AC)
 )
+
+object ColorUtils {
+
+    fun formatHex(colorArgb: Int): String {
+        val rgb = colorArgb and 0x00FFFFFF
+        return String.format("#%06X", rgb)
+    }
+
+    fun parseHex(hex: String): Int? {
+        val clean = hex.trim().removePrefix("#")
+        val fullHex = when (clean.length) {
+            6 -> "FF$clean"
+            8 -> clean
+            else -> return null
+        }
+        return fullHex.toLongOrNull(16)?.toInt()
+    }
+
+    fun isValidHex(hex: String): Boolean {
+        return parseHex(hex) != null
+    }
+
+    fun argbToRgb(colorArgb: Int): Triple<Int, Int, Int> {
+        val r = (colorArgb shr 16) and 0xFF
+        val g = (colorArgb shr 8) and 0xFF
+        val b = colorArgb and 0xFF
+        return Triple(r, g, b)
+    }
+
+    fun rgbToArgb(r: Int, g: Int, b: Int): Int {
+        val safeR = r.coerceIn(0, 255)
+        val safeG = g.coerceIn(0, 255)
+        val safeB = b.coerceIn(0, 255)
+        return (0xFF shl 24) or (safeR shl 16) or (safeG shl 8) or safeB
+    }
+
+    fun argbToHsv(colorArgb: Int): Triple<Float, Float, Float> {
+        val r = ((colorArgb shr 16) and 0xFF) / 255f
+        val g = ((colorArgb shr 8) and 0xFF) / 255f
+        val b = (colorArgb and 0xFF) / 255f
+
+        val max = maxOf(r, maxOf(g, b))
+        val min = minOf(r, minOf(g, b))
+        val delta = max - min
+
+        val h = when {
+            delta == 0f -> 0f
+            max == r -> (((g - b) / delta) % 6f) * 60f
+            max == g -> (((b - r) / delta) + 2f) * 60f
+            else -> (((r - g) / delta) + 4f) * 60f
+        }.let { if (it < 0f) it + 360f else it }
+
+        val s = if (max == 0f) 0f else delta / max
+        val v = max
+
+        return Triple(h, s, v)
+    }
+
+    fun hsvToArgb(h: Float, s: Float, v: Float): Int {
+        val safeH = h.coerceIn(0f, 360f)
+        val safeS = s.coerceIn(0f, 1f)
+        val safeV = v.coerceIn(0f, 1f)
+        return Color.hsv(safeH, safeS, safeV).toArgb()
+    }
+
+    fun calculateLuminance(colorArgb: Int): Double {
+        val r = ((colorArgb shr 16) and 0xFF) / 255.0
+        val g = ((colorArgb shr 8) and 0xFF) / 255.0
+        val b = (colorArgb and 0xFF) / 255.0
+
+        fun transform(c: Double): Double {
+            return if (c <= 0.04045) c / 12.92 else Math.pow((c + 0.055) / 1.055, 2.4)
+        }
+
+        return 0.2126 * transform(r) + 0.7152 * transform(g) + 0.0722 * transform(b)
+    }
+
+    fun getContrastingTextColor(colorArgb: Int): Color {
+        val luminance = calculateLuminance(colorArgb)
+        return if (luminance > 0.45) DarkOnPrimary else LightOnPrimary
+    }
+}
+

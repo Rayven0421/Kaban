@@ -45,7 +45,8 @@ fun TransactionItemRow.toDomain(): TransactionItem = TransactionItem(
     categoryName = categoryName,
     categoryColorArgb = categoryColorArgb,
     categoryIconKey = categoryIconKey,
-    goalName = goalName
+    goalName = goalName,
+    categoryIconColorArgb = categoryIconColorArgb
 )
 
 fun TypeTotalsRow.toDomain(): TypeTotals = TypeTotals(

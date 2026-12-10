@@ -39,7 +39,7 @@ interface TransactionDao {
     fun getTransactionIdsForGoal(goalId: String): List<String>
 
     @Query("""
-        SELECT t.*, c.name AS categoryName, c.color_argb AS categoryColorArgb,
+        SELECT t.*, c.name AS categoryName, c.color_argb AS categoryColorArgb, c.icon_color_argb AS categoryIconColorArgb,
                c.icon_key AS categoryIconKey, g.name AS goalName
         FROM transactions t
         LEFT JOIN categories c ON c.id = t.category_id
@@ -111,7 +111,7 @@ interface TransactionDao {
     fun savedForGoal(goalId: String): Long
 
     @Query("""
-        SELECT t.*, c.name AS categoryName, c.color_argb AS categoryColorArgb,
+        SELECT t.*, c.name AS categoryName, c.color_argb AS categoryColorArgb, c.icon_color_argb AS categoryIconColorArgb,
                c.icon_key AS categoryIconKey, g.name AS goalName
         FROM transactions t
         LEFT JOIN categories c ON c.id = t.category_id
@@ -122,7 +122,7 @@ interface TransactionDao {
     fun observeByGoal(goalId: String): Flow<List<TransactionItemRow>>
 
     @Query("""
-        SELECT t.*, c.name AS categoryName, c.color_argb AS categoryColorArgb,
+        SELECT t.*, c.name AS categoryName, c.color_argb AS categoryColorArgb, c.icon_color_argb AS categoryIconColorArgb,
                c.icon_key AS categoryIconKey, g.name AS goalName
         FROM transactions t
         LEFT JOIN categories c ON c.id = t.category_id
@@ -133,7 +133,7 @@ interface TransactionDao {
     fun getInRange(start: LocalDate, end: LocalDate): List<TransactionItemRow>
 
     @Query("""
-        SELECT t.*, c.name AS categoryName, c.color_argb AS categoryColorArgb,
+        SELECT t.*, c.name AS categoryName, c.color_argb AS categoryColorArgb, c.icon_color_argb AS categoryIconColorArgb,
                c.icon_key AS categoryIconKey, g.name AS goalName
         FROM transactions t
         LEFT JOIN categories c ON c.id = t.category_id

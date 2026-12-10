@@ -160,6 +160,7 @@ fun BudgetEditorContent(
                         iconKeyProvider = { it.iconKey },
                         colorArgbProvider = { it.colorArgb },
                         idProvider = { it.id },
+                        iconColorArgbProvider = { it.iconColorArgb },
                         modifier = Modifier.padding(bottom = KabanTheme.spacing.l)
                     )
                 }

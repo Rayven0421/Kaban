@@ -165,6 +165,7 @@ fun TransactionRow(
                     CategoryIcon(
                         iconKey = categoryIcon,
                         colorArgb = categoryColor,
+                        iconColorArgb = item.categoryIconColorArgb,
                         size = 24.dp
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -198,6 +199,7 @@ fun TransactionRow(
                     CategoryIcon(
                         iconKey = categoryIcon,
                         colorArgb = categoryColor,
+                        iconColorArgb = item.categoryIconColorArgb,
                         size = 40.dp
                     )
                     Spacer(modifier = Modifier.width(12.dp))
