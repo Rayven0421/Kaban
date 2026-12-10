@@ -51,23 +51,4 @@ class SettingsViewModelTest {
             assertEquals(com.aetherbyte.kaban.R.string.error_storage, (msg.text as com.aetherbyte.kaban.core.common.UiText.Resource).id)
         }
     }
-
-    @Test
-    fun testRenameUpdatesPreferences() = runTest {
-        val repo = FakePreferencesRepository()
-        val snackbarController = SnackbarController()
-        val viewModel = SettingsViewModel(repo, authRepo, snackbarController)
-
-        viewModel.uiState.test {
-            awaitItem()
-            viewModel.onEditNameClick()
-            awaitItem()
-            viewModel.onEditNameChange("Alex Reyes")
-            awaitItem()
-            viewModel.onSaveName()
-            awaitItem()
-            assertEquals("Alex Reyes", repo.preferences.first().displayName)
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
 }

@@ -7,8 +7,5 @@ data class SettingsUiState(
     val currencyCode: String = "PHP",
     val currencySymbol: String = "₱",
     val biometricEnabled: Boolean = false,
-    val displayName: String = "",
-    val signedInUserEmail: String? = null,
-    val showEditNameDialog: Boolean = false,
-    val editNameValue: String = "",
+    val signedInUserEmail: String? = null
 )

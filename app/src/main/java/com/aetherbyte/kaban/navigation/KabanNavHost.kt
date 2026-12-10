@@ -267,10 +267,6 @@ fun KabanNavHost(
                     onThemeSelected = viewModel::onThemeSelected,
                     onBiometricToggled = viewModel::onBiometricToggled,
                     onNavigateToAccount = { navController.navigate(Route.Account) },
-                    onEditNameClick = viewModel::onEditNameClick,
-                    onEditNameChange = viewModel::onEditNameChange,
-                    onSaveName = viewModel::onSaveName,
-                    onDismissEditNameDialog = viewModel::onDismissEditNameDialog,
                     onBack = { navController.popBackStack() }
                 )
             } else {
