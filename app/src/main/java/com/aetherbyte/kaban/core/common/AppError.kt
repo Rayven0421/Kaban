@@ -12,7 +12,9 @@ enum class ValidationField {
     TARGET_DATE,
     PERIOD,
     EMAIL,
-    PASSWORD
+    PASSWORD,
+    TITLE,
+    BODY
 }
 
 enum class ValidationError {
@@ -39,7 +41,10 @@ enum class ValidationError {
     EMAIL_REQUIRED,
     EMAIL_INVALID,
     PASSWORD_REQUIRED,
-    PASSWORD_TOO_SHORT
+    PASSWORD_TOO_SHORT,
+    TITLE_REQUIRED,
+    TITLE_TOO_LONG,
+    BODY_TOO_LONG
 }
 
 enum class ConflictReason {

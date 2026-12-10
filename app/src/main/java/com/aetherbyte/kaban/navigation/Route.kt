@@ -73,6 +73,14 @@ sealed interface Route {
     data object Account : Route
 
     @Serializable
+    data object Journal : Route
+
+    @Serializable
+    data class JournalEditor(
+        val entryId: String? = null
+    ) : Route
+
+    @Serializable
     data class EmailAuth(
         val mode: String? = null
     ) : Route

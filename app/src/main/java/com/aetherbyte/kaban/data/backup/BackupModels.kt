@@ -11,7 +11,8 @@ data class BackupDocument(
     val categories: List<BackupCategory> = emptyList(),
     val transactions: List<BackupTransaction> = emptyList(),
     val budgets: List<BackupBudget> = emptyList(),
-    val savingsGoals: List<BackupSavingsGoal> = emptyList()
+    val savingsGoals: List<BackupSavingsGoal> = emptyList(),
+    val journalEntries: List<BackupJournalEntry> = emptyList()
 )
 
 @Serializable
@@ -64,6 +65,18 @@ data class BackupSavingsGoal(
     val colorArgb: Int,
     val iconKey: String,
     val isArchived: Boolean,
+    val createdAt: Long,
+    val updatedAt: Long
+)
+
+@Serializable
+data class BackupJournalEntry(
+    val id: String,
+    val title: String,
+    val body: String,
+    val entryDate: String,
+    val linkedGoalId: String? = null,
+    val linkedTransactionId: String? = null,
     val createdAt: Long,
     val updatedAt: Long
 )

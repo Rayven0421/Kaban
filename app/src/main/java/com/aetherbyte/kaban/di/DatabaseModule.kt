@@ -6,6 +6,7 @@ import com.aetherbyte.kaban.data.local.DatabaseCallback
 import com.aetherbyte.kaban.data.local.KabanDatabase
 import com.aetherbyte.kaban.data.local.dao.BudgetDao
 import com.aetherbyte.kaban.data.local.dao.CategoryDao
+import com.aetherbyte.kaban.data.local.dao.JournalDao
 import com.aetherbyte.kaban.data.local.dao.PendingDeletionDao
 import com.aetherbyte.kaban.data.local.dao.SavingsGoalDao
 import com.aetherbyte.kaban.data.local.dao.TransactionDao
@@ -32,7 +33,7 @@ object DatabaseModule {
             "kaban.db"
         )
             .addCallback(callback)
-            .addMigrations(KabanDatabase.MIGRATION_1_3)
+            .addMigrations(KabanDatabase.MIGRATION_1_3, KabanDatabase.MIGRATION_3_4)
             .allowMainThreadQueries()
             .build()
     }
@@ -51,4 +52,7 @@ object DatabaseModule {
 
     @Provides
     fun providePendingDeletionDao(database: KabanDatabase): PendingDeletionDao = database.pendingDeletionDao()
+
+    @Provides
+    fun provideJournalDao(database: KabanDatabase): JournalDao = database.journalDao()
 }

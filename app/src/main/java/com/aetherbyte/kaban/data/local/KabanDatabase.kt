@@ -7,11 +7,13 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.aetherbyte.kaban.data.local.dao.BudgetDao
 import com.aetherbyte.kaban.data.local.dao.CategoryDao
+import com.aetherbyte.kaban.data.local.dao.JournalDao
 import com.aetherbyte.kaban.data.local.dao.PendingDeletionDao
 import com.aetherbyte.kaban.data.local.dao.SavingsGoalDao
 import com.aetherbyte.kaban.data.local.dao.TransactionDao
 import com.aetherbyte.kaban.data.local.entity.BudgetEntity
 import com.aetherbyte.kaban.data.local.entity.CategoryEntity
+import com.aetherbyte.kaban.data.local.entity.JournalEntryEntity
 import com.aetherbyte.kaban.data.local.entity.PendingDeletionEntity
 import com.aetherbyte.kaban.data.local.entity.SavingsGoalEntity
 import com.aetherbyte.kaban.data.local.entity.TransactionEntity
@@ -22,9 +24,10 @@ import com.aetherbyte.kaban.data.local.entity.TransactionEntity
         TransactionEntity::class,
         BudgetEntity::class,
         SavingsGoalEntity::class,
-        PendingDeletionEntity::class
+        PendingDeletionEntity::class,
+        JournalEntryEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -34,6 +37,7 @@ abstract class KabanDatabase : RoomDatabase() {
     abstract fun transactionDao(): TransactionDao
     abstract fun budgetDao(): BudgetDao
     abstract fun pendingDeletionDao(): PendingDeletionDao
+    abstract fun journalDao(): JournalDao
 
     companion object {
         val MIGRATION_1_3 = object : Migration(1, 3) {
@@ -57,6 +61,27 @@ abstract class KabanDatabase : RoomDatabase() {
                             "deleted_at INTEGER NOT NULL, " +
                             "PRIMARY KEY(entity_type, entity_id))"
                 )
+            }
+        }
+
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS journal_entries (" +
+                            "id TEXT NOT NULL PRIMARY KEY, " +
+                            "title TEXT NOT NULL, " +
+                            "body TEXT NOT NULL, " +
+                            "entry_date TEXT NOT NULL, " +
+                            "linked_goal_id TEXT, " +
+                            "linked_transaction_id TEXT, " +
+                            "created_at INTEGER NOT NULL, " +
+                            "updated_at INTEGER NOT NULL, " +
+                            "FOREIGN KEY(linked_goal_id) REFERENCES savings_goals(id) ON DELETE SET NULL, " +
+                            "FOREIGN KEY(linked_transaction_id) REFERENCES transactions(id) ON DELETE SET NULL)"
+                )
+                database.execSQL("CREATE INDEX IF NOT EXISTS idx_journal_entry_date ON journal_entries(entry_date)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS idx_journal_goal_id ON journal_entries(linked_goal_id)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS idx_journal_tx_id ON journal_entries(linked_transaction_id)")
             }
         }
     }

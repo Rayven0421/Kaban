@@ -441,4 +441,19 @@
     <string name="first_sync_replace_data">Replace with this account\'s cloud data</string>
     <string name="auth_syncing">Syncing your data…</string>
     <string name="sync_failed_continue">Couldn’t sync yet. You can keep using Kaban; it will sync later.</string>
+    <string name="validation_title_required">Enter a title.</string>
+    <string name="validation_title_too_long">Title is too long.</string>
+    <string name="validation_body_too_long">Body text is too long.</string>
+    <string name="nav_journal">Journal</string>
+    <string name="journal_title">Journal</string>
+    <string name="journal_search_hint">Search journal entries…</string>
+    <string name="journal_empty">No journal entries yet.</string>
+    <string name="journal_add">New entry</string>
+    <string name="journal_editor_title_create">New Journal Entry</string>
+    <string name="journal_editor_title_edit">Edit Journal Entry</string>
+    <string name="journal_field_title">Title</string>
+    <string name="journal_field_body">Body</string>
+    <string name="journal_field_date">Date</string>
+    <string name="journal_field_linked_goal">Linked Goal (Optional)</string>
+    <string name="journal_field_linked_transaction">Linked Transaction (Optional)</string>
 </resources>

@@ -23,11 +23,28 @@ class BackupValidator @Inject constructor() {
         existingCategoryIds: Set<String> = emptySet(),
         existingGoalIds: Set<String> = emptySet()
     ): AppResult<Unit> {
-        if (document.backupSchemaVersion > 1) {
+        if (document.backupSchemaVersion > 2) {
             return AppResult.Failure(AppError.Conflict(ConflictReason.BACKUP_UNSUPPORTED_VERSION))
         }
         if (document.backupSchemaVersion <= 0) {
             return AppResult.Failure(AppError.Conflict(ConflictReason.BACKUP_INVALID))
+        }
+
+        if (document.journalEntries.map { it.id }.distinct().size != document.journalEntries.size) {
+            return AppResult.Failure(AppError.Conflict(ConflictReason.BACKUP_INVALID))
+        }
+        for (j in document.journalEntries) {
+            if (j.title.isBlank() || j.title.length > ValidationLimits.JOURNAL_TITLE_MAX) {
+                return AppResult.Failure(AppError.Conflict(ConflictReason.BACKUP_INVALID))
+            }
+            if (j.body.length > ValidationLimits.JOURNAL_BODY_MAX) {
+                return AppResult.Failure(AppError.Conflict(ConflictReason.BACKUP_INVALID))
+            }
+            try {
+                LocalDate.parse(j.entryDate)
+            } catch (_: DateTimeParseException) {
+                return AppResult.Failure(AppError.Conflict(ConflictReason.BACKUP_INVALID))
+            }
         }
 
         if (mode == ImportMode.MERGE && document.currencyCode != localCurrencyCode) {

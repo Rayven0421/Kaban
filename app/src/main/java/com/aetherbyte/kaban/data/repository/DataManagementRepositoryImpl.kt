@@ -10,6 +10,7 @@ import com.aetherbyte.kaban.core.common.safeCall
 import com.aetherbyte.kaban.data.backup.BackupBudget
 import com.aetherbyte.kaban.data.backup.BackupCategory
 import com.aetherbyte.kaban.data.backup.BackupDocument
+import com.aetherbyte.kaban.data.backup.BackupJournalEntry
 import com.aetherbyte.kaban.data.backup.BackupSavingsGoal
 import com.aetherbyte.kaban.data.backup.BackupSerializer
 import com.aetherbyte.kaban.data.backup.BackupTransaction
@@ -18,10 +19,12 @@ import com.aetherbyte.kaban.data.local.DefaultCategories
 import com.aetherbyte.kaban.data.local.KabanDatabase
 import com.aetherbyte.kaban.data.local.dao.BudgetDao
 import com.aetherbyte.kaban.data.local.dao.CategoryDao
+import com.aetherbyte.kaban.data.local.dao.JournalDao
 import com.aetherbyte.kaban.data.local.dao.SavingsGoalDao
 import com.aetherbyte.kaban.data.local.dao.TransactionDao
 import com.aetherbyte.kaban.data.local.entity.BudgetEntity
 import com.aetherbyte.kaban.data.local.entity.CategoryEntity
+import com.aetherbyte.kaban.data.local.entity.JournalEntryEntity
 import com.aetherbyte.kaban.data.local.entity.SavingsGoalEntity
 import com.aetherbyte.kaban.data.local.entity.TransactionEntity
 import com.aetherbyte.kaban.domain.model.BudgetPeriodType
@@ -47,6 +50,7 @@ class DataManagementRepositoryImpl @Inject constructor(
     private val transactionDao: TransactionDao,
     private val budgetDao: BudgetDao,
     private val goalDao: SavingsGoalDao,
+    private val journalDao: JournalDao,
     private val validator: BackupValidator,
     private val preferencesRepository: PreferencesRepository,
     private val authRepository: com.aetherbyte.kaban.domain.repository.AuthRepository,
@@ -111,18 +115,31 @@ class DataManagementRepositoryImpl @Inject constructor(
                     updatedAt = g.updatedAt
                 )
             }
+            val journalEntries = journalDao.getAllList().map { j ->
+                BackupJournalEntry(
+                    id = j.id,
+                    title = j.title,
+                    body = j.body,
+                    entryDate = j.entryDate,
+                    linkedGoalId = j.linkedGoalId,
+                    linkedTransactionId = j.linkedTransactionId,
+                    createdAt = j.createdAt,
+                    updatedAt = j.updatedAt
+                )
+            }
 
             val currencyCode = preferencesRepository.preferences.first().currencyCode
             val nowMs = clock.instant().toEpochMilli()
             val doc = BackupDocument(
-                backupSchemaVersion = 1,
+                backupSchemaVersion = 2,
                 appVersionName = BuildConfig.VERSION_NAME,
                 createdAtEpochMs = nowMs,
                 currencyCode = currencyCode,
                 categories = categories,
                 transactions = transactions,
                 budgets = budgets,
-                savingsGoals = goals
+                savingsGoals = goals,
+                journalEntries = journalEntries
             )
 
             BackupSerializer.encode(doc, out)
@@ -172,6 +189,7 @@ class DataManagementRepositoryImpl @Inject constructor(
                     budgetDao.deleteAll()
                     goalDao.deleteAll()
                     categoryDao.deleteAll()
+                    journalDao.deleteAll()
 
                     val categoryEntities = doc.categories.map { c ->
                         CategoryEntity(
@@ -227,11 +245,24 @@ class DataManagementRepositoryImpl @Inject constructor(
                             updatedAt = t.updatedAt
                         )
                     }
+                    val journalEntities = doc.journalEntries.map { j ->
+                        JournalEntryEntity(
+                            id = j.id,
+                            title = j.title,
+                            body = j.body,
+                            entryDate = j.entryDate,
+                            linkedGoalId = j.linkedGoalId,
+                            linkedTransactionId = j.linkedTransactionId,
+                            createdAt = j.createdAt,
+                            updatedAt = j.updatedAt
+                        )
+                    }
 
                     categoryDao.insertAll(categoryEntities)
                     goalDao.insertAll(goalEntities)
                     budgetDao.insertAll(budgetEntities)
                     transactionDao.insertAll(transactionEntities)
+                    journalDao.insertAll(journalEntities)
 
                     catCount = categoryEntities.size
                     goalCount = goalEntities.size
@@ -331,6 +362,27 @@ class DataManagementRepositoryImpl @Inject constructor(
                     }
                     transactionDao.insertAll(transactionsToInsert)
                     txCount = transactionsToInsert.size
+
+                    val existingJournals = journalDao.getAllList().associateBy { it.id }
+                    val journalsToInsert = mutableListOf<JournalEntryEntity>()
+                    for (j in doc.journalEntries) {
+                        val existing = existingJournals[j.id]
+                        if (existing == null || j.updatedAt > existing.updatedAt) {
+                            journalsToInsert.add(
+                                JournalEntryEntity(
+                                    id = j.id,
+                                    title = j.title,
+                                    body = j.body,
+                                    entryDate = j.entryDate,
+                                    linkedGoalId = j.linkedGoalId,
+                                    linkedTransactionId = j.linkedTransactionId,
+                                    createdAt = j.createdAt,
+                                    updatedAt = j.updatedAt
+                                )
+                            )
+                        }
+                    }
+                    journalDao.insertAll(journalsToInsert)
                 }
             }
 
@@ -355,6 +407,7 @@ class DataManagementRepositoryImpl @Inject constructor(
                 budgetDao.deleteAll()
                 goalDao.deleteAll()
                 categoryDao.deleteAll()
+                journalDao.deleteAll()
 
                 val nowMs = clock.instant().toEpochMilli()
                 val defaultEntities = DefaultCategories.entities(

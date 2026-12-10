@@ -68,4 +68,7 @@ fun ValidationError.toUiText(): UiText = when (this) {
     ValidationError.EMAIL_INVALID -> UiText.Resource(R.string.validation_email_invalid)
     ValidationError.PASSWORD_REQUIRED -> UiText.Resource(R.string.validation_password_required)
     ValidationError.PASSWORD_TOO_SHORT -> UiText.Resource(R.string.validation_password_too_short)
+    ValidationError.TITLE_REQUIRED -> UiText.Resource(R.string.validation_title_required)
+    ValidationError.TITLE_TOO_LONG -> UiText.Resource(R.string.validation_title_too_long)
+    ValidationError.BODY_TOO_LONG -> UiText.Resource(R.string.validation_body_too_long)
 }

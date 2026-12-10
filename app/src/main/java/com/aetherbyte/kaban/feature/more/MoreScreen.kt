@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -16,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Backup
+import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Info
@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.aetherbyte.kaban.R
+import com.aetherbyte.kaban.core.common.FeatureFlags
 import com.aetherbyte.kaban.core.designsystem.adaptive.rememberKabanLayout
 import com.aetherbyte.kaban.core.designsystem.components.KabanTopBar
 import com.aetherbyte.kaban.navigation.ContentContainer
@@ -44,6 +45,7 @@ fun MoreScreen(
     onNavigateToBackupRestore: () -> Unit,
     onNavigateToSettings: () -> Unit,
     onNavigateToAbout: () -> Unit,
+    onNavigateToJournal: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val layout = rememberKabanLayout()
@@ -64,6 +66,15 @@ fun MoreScreen(
                     onClick = onNavigateToAccount
                 )
                 HorizontalDivider()
+
+                if (FeatureFlags.JOURNAL) {
+                    MoreRow(
+                        icon = Icons.Default.Book,
+                        title = stringResource(R.string.journal_title),
+                        onClick = onNavigateToJournal
+                    )
+                    HorizontalDivider()
+                }
 
                 MoreRow(
                     icon = Icons.Default.Category,

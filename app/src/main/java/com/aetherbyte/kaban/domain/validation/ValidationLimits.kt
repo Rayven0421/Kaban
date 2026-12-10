@@ -10,6 +10,8 @@ object ValidationLimits {
     const val CATEGORY_NAME_MAX: Int = 40
     const val GOAL_NAME_MAX: Int = 60
     const val GOAL_DESCRIPTION_MAX: Int = 200
+    const val JOURNAL_TITLE_MAX: Int = 80
+    const val JOURNAL_BODY_MAX: Int = 5000
 
     fun maxAmountMinor(currency: CurrencyInfo): Long {
         return BigDecimal.valueOf(MAX_AMOUNT_MAJOR)

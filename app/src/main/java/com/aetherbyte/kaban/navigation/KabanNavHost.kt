@@ -41,6 +41,8 @@ import com.aetherbyte.kaban.feature.savings.editor.GoalEditorScreen
 import com.aetherbyte.kaban.feature.settings.AboutScreen
 import com.aetherbyte.kaban.feature.settings.SettingsScreen
 import com.aetherbyte.kaban.feature.settings.SettingsViewModel
+import com.aetherbyte.kaban.feature.journal.JournalScreen
+import com.aetherbyte.kaban.feature.journal.JournalEditorScreen
 import com.aetherbyte.kaban.feature.transactions.TransactionsScreen
 import com.aetherbyte.kaban.feature.transactions.editor.EditorEvent
 import com.aetherbyte.kaban.feature.transactions.editor.TransactionEditorScreen
@@ -193,8 +195,36 @@ fun KabanNavHost(
                 onNavigateToReports = { navController.navigate(Route.Reports) },
                 onNavigateToBackupRestore = { navController.navigate(Route.BackupRestore) },
                 onNavigateToSettings = { navController.navigate(Route.Settings) },
-                onNavigateToAbout = { navController.navigate(Route.About) }
+                onNavigateToAbout = { navController.navigate(Route.About) },
+                onNavigateToJournal = { navController.navigate(Route.Journal) }
             )
+        }
+        composable<Route.Journal> {
+            if (isHiltAvailable()) {
+                JournalScreen(
+                    onBack = { navController.popBackStack() },
+                    onNavigateToAdd = { navController.navigate(Route.JournalEditor()) },
+                    onNavigateToEdit = { entryId -> navController.navigate(Route.JournalEditor(entryId = entryId)) }
+                )
+            } else {
+                PlaceholderScreen("Journal", onBack = { navController.popBackStack() })
+            }
+        }
+        dialog<Route.JournalEditor>(
+            dialogProperties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            if (isHiltAvailable()) {
+                JournalEditorScreen(
+                    onBack = { navController.popBackStack() }
+                )
+            } else {
+                EditorContainer(
+                    title = "Journal Editor",
+                    onClose = { navController.popBackStack() }
+                ) {
+                    Text("Journal Editor Placeholder")
+                }
+            }
         }
         composable<Route.Reports> {
             ReportsScreen(onBack = { navController.popBackStack() })
