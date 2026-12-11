@@ -78,6 +78,7 @@ class FakeSavingsRepository(
             targetDate = input.targetDate,
             description = input.description,
             colorArgb = input.colorArgb,
+            iconColorArgb = input.iconColorArgb,
             iconKey = input.iconKey,
             isArchived = false,
             createdAt = clock.millis(),
@@ -105,6 +106,7 @@ class FakeSavingsRepository(
             targetDate = input.targetDate,
             description = input.description,
             colorArgb = input.colorArgb,
+            iconColorArgb = input.iconColorArgb,
             iconKey = input.iconKey,
             updatedAt = clock.millis()
         )

@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.aetherbyte.kaban.R
 import com.aetherbyte.kaban.core.common.UiText
 import com.aetherbyte.kaban.core.common.toUiText
+import com.aetherbyte.kaban.core.designsystem.components.AppearancePicker
 import com.aetherbyte.kaban.core.designsystem.components.CategoryChip
 import com.aetherbyte.kaban.core.designsystem.components.CategoryColorPicker
 import com.aetherbyte.kaban.core.designsystem.components.CategoryIcon
@@ -151,71 +152,16 @@ fun CategoryEditorScreen(
                     maxLength = 40
                 )
 
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(MaterialTheme.shapes.medium),
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = stringResource(R.string.editor_category_separate_colors),
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Switch(
-                            checked = uiState.isSeparateColors,
-                            onCheckedChange = onSeparateColorsToggle
-                        )
-                    }
-                }
-
-                if (!uiState.isSeparateColors) {
-                    Text(
-                        text = stringResource(R.string.editor_category_colour),
-                        style = MaterialTheme.typography.titleSmall
-                    )
-                    CategoryColorPicker(
-                        selectedColorArgb = uiState.colorArgb,
-                        onColorSelect = onColorSelect
-                    )
-                } else {
-                    Text(
-                        text = stringResource(R.string.editor_category_bg_colour),
-                        style = MaterialTheme.typography.titleSmall
-                    )
-                    CategoryColorPicker(
-                        selectedColorArgb = uiState.colorArgb,
-                        onColorSelect = onColorSelect
-                    )
-
-                    Text(
-                        text = stringResource(R.string.editor_category_icon_colour),
-                        style = MaterialTheme.typography.titleSmall
-                    )
-                    CategoryColorPicker(
-                        selectedColorArgb = uiState.iconColorArgb ?: uiState.colorArgb,
-                        onColorSelect = onIconColorSelect
-                    )
-                }
-
-                Text(
-                    text = stringResource(R.string.editor_category_icon),
-                    style = MaterialTheme.typography.titleSmall
-                )
-                IconGrid(
-                    selectedIconKey = uiState.iconKey,
-                    onSelect = onIconSelect,
+                AppearancePicker(
                     selectedColorArgb = uiState.colorArgb,
-                    selectedIconColorArgb = effectiveIconColor
+                    onColorSelect = onColorSelect,
+                    selectedIconKey = uiState.iconKey,
+                    onIconSelect = onIconSelect,
+                    iconColorArgb = uiState.iconColorArgb,
+                    onIconColorSelect = onIconColorSelect,
+                    showSeparateColorsToggle = true,
+                    isSeparateColors = uiState.isSeparateColors,
+                    onSeparateColorsToggle = onSeparateColorsToggle
                 )
             }
         }

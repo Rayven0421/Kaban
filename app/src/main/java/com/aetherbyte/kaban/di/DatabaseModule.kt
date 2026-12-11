@@ -36,7 +36,8 @@ object DatabaseModule {
             .addMigrations(
                 KabanDatabase.MIGRATION_1_3,
                 KabanDatabase.MIGRATION_3_4,
-                KabanDatabase.MIGRATION_4_5
+                KabanDatabase.MIGRATION_4_5,
+                KabanDatabase.MIGRATION_5_6
             )
             .allowMainThreadQueries()
             .build()

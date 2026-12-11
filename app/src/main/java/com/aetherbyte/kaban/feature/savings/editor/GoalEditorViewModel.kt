@@ -69,6 +69,8 @@ class GoalEditorViewModel @Inject constructor(
                             targetDate = existing.targetDate,
                             description = existing.description ?: "",
                             colorArgb = existing.colorArgb,
+                            iconColorArgb = existing.iconColorArgb,
+                            isSeparateColors = existing.iconColorArgb != null,
                             iconKey = existing.iconKey,
                             hasUnsavedChanges = false,
                         )
@@ -129,6 +131,25 @@ class GoalEditorViewModel @Inject constructor(
         }
     }
 
+    fun onIconColorSelect(colorArgb: Int) {
+        _uiState.update {
+            it.copy(
+                iconColorArgb = colorArgb,
+                hasUnsavedChanges = true,
+            )
+        }
+    }
+
+    fun onSeparateColorsToggle(enabled: Boolean) {
+        _uiState.update {
+            it.copy(
+                isSeparateColors = enabled,
+                iconColorArgb = if (enabled) it.iconColorArgb ?: it.colorArgb else null,
+                hasUnsavedChanges = true,
+            )
+        }
+    }
+
     fun onIconSelect(iconKey: String) {
         _uiState.update {
             it.copy(
@@ -152,6 +173,7 @@ class GoalEditorViewModel @Inject constructor(
             targetDate = currentState.targetDate,
             description = currentState.description.ifBlank { null },
             colorArgb = currentState.colorArgb,
+            iconColorArgb = if (currentState.isSeparateColors) currentState.iconColorArgb else null,
             iconKey = currentState.iconKey,
         )
 

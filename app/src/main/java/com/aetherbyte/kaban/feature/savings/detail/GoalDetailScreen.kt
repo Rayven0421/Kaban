@@ -273,6 +273,7 @@ private fun GoalHeaderCard(
                 CategoryIcon(
                     iconKey = progress.goal.iconKey,
                     colorArgb = progress.goal.colorArgb,
+                    iconColorArgb = progress.goal.iconColorArgb,
                     size = 48.dp
                 )
                 Spacer(modifier = Modifier.width(KabanTheme.spacing.m))

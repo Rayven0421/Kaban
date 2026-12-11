@@ -20,6 +20,8 @@ data class GoalEditorUiState(
     val targetDate: LocalDate? = null,
     val description: String = "",
     val colorArgb: Int = ColorPalette.colors[0],
+    val iconColorArgb: Int? = null,
+    val isSeparateColors: Boolean = false,
     val iconKey: String = "savings",
     val issues: List<ValidationIssue> = emptyList(),
     val isSaving: Boolean = false,

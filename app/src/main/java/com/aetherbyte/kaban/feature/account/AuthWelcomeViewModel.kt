@@ -13,6 +13,7 @@ import com.aetherbyte.kaban.data.cloud.GoogleSignInProvider
 import com.aetherbyte.kaban.domain.model.AuthUser
 import com.aetherbyte.kaban.domain.repository.AuthRepository
 import com.aetherbyte.kaban.domain.repository.PreferencesRepository
+import com.aetherbyte.kaban.domain.repository.SyncRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,6 +26,7 @@ import javax.inject.Inject
 class AuthWelcomeViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val preferencesRepository: PreferencesRepository,
+    private val syncRepository: SyncRepository,
     private val googleSignInProvider: GoogleSignInProvider,
     private val facebookSignInProvider: FacebookSignInProvider,
     availability: CloudAvailability,
@@ -81,6 +83,16 @@ class AuthWelcomeViewModel @Inject constructor(
                     preferencesRepository.setDisplayName(user.displayName)
                 }
                 preferencesRepository.setWelcomeSeen()
+                val inspectionRes = syncRepository.inspectAccount()
+                if (inspectionRes is AppResult.Success) {
+                    val inspection = inspectionRes.value
+                    if (inspection.cloudHasData) {
+                        preferencesRepository.setOnboardingCompleted(true)
+                        inspection.cloudCurrency?.let {
+                            preferencesRepository.setCurrency(it)
+                        }
+                    }
+                }
                 _uiState.update { it.copy(isLoading = false) }
             }
             is AppResult.Failure -> {

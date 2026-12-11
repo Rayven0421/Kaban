@@ -24,6 +24,8 @@ private fun GoalEditorCreatePreview() {
             onTargetDateChange = {},
             onDescriptionChange = {},
             onColorSelect = {},
+            onIconColorSelect = {},
+            onSeparateColorsToggle = {},
             onIconSelect = {},
             onSave = {},
         )
@@ -51,6 +53,8 @@ private fun GoalEditorEditPreview() {
             onTargetDateChange = {},
             onDescriptionChange = {},
             onColorSelect = {},
+            onIconColorSelect = {},
+            onSeparateColorsToggle = {},
             onIconSelect = {},
             onSave = {},
         )
@@ -72,6 +76,8 @@ private fun GoalEditorExpandedPreview() {
             onTargetDateChange = {},
             onDescriptionChange = {},
             onColorSelect = {},
+            onIconColorSelect = {},
+            onSeparateColorsToggle = {},
             onIconSelect = {},
             onSave = {},
         )

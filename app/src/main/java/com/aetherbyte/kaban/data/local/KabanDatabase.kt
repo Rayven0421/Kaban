@@ -27,7 +27,7 @@ import com.aetherbyte.kaban.data.local.entity.TransactionEntity
         PendingDeletionEntity::class,
         JournalEntryEntity::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -88,6 +88,12 @@ abstract class KabanDatabase : RoomDatabase() {
         val MIGRATION_4_5 = object : Migration(4, 5) {
             override fun migrate(database: SupportSQLiteDatabase) {
                 database.execSQL("ALTER TABLE categories ADD COLUMN icon_color_argb INTEGER")
+            }
+        }
+
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE savings_goals ADD COLUMN icon_color_argb INTEGER")
             }
         }
     }

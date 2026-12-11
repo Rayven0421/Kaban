@@ -59,12 +59,15 @@ fun UserAvatar(
                     ProfileImageCache.put(photoUrl, loaded)
                     bitmap = loaded
                     return@withContext
+                } else {
+                    cachedFile.delete()
                 }
             }
 
             try {
                 val url = URL(photoUrl)
                 val conn = url.openConnection()
+                conn.setRequestProperty("Accept", "image/jpeg, image/png")
                 conn.connectTimeout = 8_000
                 conn.readTimeout = 8_000
                 conn.getInputStream().use { inputStream ->
@@ -75,14 +78,16 @@ fun UserAvatar(
                                 downloaded.compress(Bitmap.CompressFormat.PNG, 100, out)
                             }
                         } catch (e: Exception) {
-                            android.util.Log.d("UserAvatar", "Failed to cache avatar bitmap", e)
+                            android.util.Log.d("PROFILE_IMAGE", "Failed to cache avatar bitmap for URL: $photoUrl", e)
                         }
                         ProfileImageCache.put(photoUrl, downloaded)
                         bitmap = downloaded
+                    } else {
+                        android.util.Log.d("PROFILE_IMAGE", "BitmapFactory decoded null for URL: $photoUrl")
                     }
                 }
             } catch (e: Exception) {
-                android.util.Log.d("UserAvatar", "Failed to download user avatar", e)
+                android.util.Log.d("PROFILE_IMAGE", "Failed to download user avatar from URL: $photoUrl", e)
             }
         }
     }

@@ -287,6 +287,7 @@
     <string name="goal_editor_target_date">Target date (optional)</string>
     <string name="goal_editor_no_target_date">No target date set</string>
     <string name="goal_editor_description">Description (optional)</string>
+    <string name="goal_editor_add_description">+ Add description</string>
     <string name="goal_editor_color">Color</string>
     <string name="goal_editor_icon">Icon</string>
 
@@ -483,4 +484,6 @@
     <string name="journal_field_date">Date</string>
     <string name="journal_field_linked_goal">Linked Goal (Optional)</string>
     <string name="journal_field_linked_transaction">Linked Transaction (Optional)</string>
+    <string name="appearance_search_icons">Search icons…</string>
+    <string name="appearance_no_icons_found">No icons found</string>
 </resources>

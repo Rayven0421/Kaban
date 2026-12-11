@@ -53,4 +53,22 @@ class MigrationTest {
         assertTrue(tableCursor.moveToFirst())
         tableCursor.close()
     }
+
+    @Test
+    fun migrate4To5() {
+        var db = helper.createDatabase(TEST_DB, 4)
+        db.close()
+
+        db = helper.runMigrationsAndValidate(TEST_DB, 5, true, KabanDatabase.MIGRATION_4_5)
+        db.close()
+    }
+
+    @Test
+    fun migrate5To6() {
+        var db = helper.createDatabase(TEST_DB, 5)
+        db.close()
+
+        db = helper.runMigrationsAndValidate(TEST_DB, 6, true, KabanDatabase.MIGRATION_5_6)
+        db.close()
+    }
 }

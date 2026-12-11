@@ -12,7 +12,8 @@ data class SavingsGoal(
     val iconKey: String,
     val isArchived: Boolean = false,
     val createdAt: Long,
-    val updatedAt: Long
+    val updatedAt: Long,
+    val iconColorArgb: Int? = null
 )
 
 data class GoalInput(
@@ -21,7 +22,8 @@ data class GoalInput(
     val targetDate: LocalDate? = null,
     val description: String? = null,
     val colorArgb: Int,
-    val iconKey: String
+    val iconKey: String,
+    val iconColorArgb: Int? = null
 )
 
 data class GoalProgress(

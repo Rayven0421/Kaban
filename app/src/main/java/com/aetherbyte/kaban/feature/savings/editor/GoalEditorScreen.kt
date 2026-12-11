@@ -35,18 +35,23 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aetherbyte.kaban.R
 import com.aetherbyte.kaban.core.common.ValidationField
 import com.aetherbyte.kaban.core.common.toUiText
-import com.aetherbyte.kaban.core.designsystem.components.ColorPaletteGrid
+import com.aetherbyte.kaban.core.designsystem.components.AppearancePicker
 import com.aetherbyte.kaban.core.designsystem.components.ConfirmDialog
 import com.aetherbyte.kaban.core.designsystem.components.DateField
 import com.aetherbyte.kaban.core.designsystem.components.EditorContainer
 import com.aetherbyte.kaban.core.designsystem.components.ErrorState
-import com.aetherbyte.kaban.core.designsystem.components.IconGrid
 import com.aetherbyte.kaban.core.designsystem.components.KabanPrimaryButton
 import com.aetherbyte.kaban.core.designsystem.components.KabanSecondaryButton
+import com.aetherbyte.kaban.core.designsystem.components.KabanTextButton
 import com.aetherbyte.kaban.core.designsystem.components.KabanTextField
 import com.aetherbyte.kaban.core.designsystem.components.MoneyField
 import com.aetherbyte.kaban.core.designsystem.components.ShimmerBox
 import com.aetherbyte.kaban.core.designsystem.theme.KabanTheme
+import com.aetherbyte.kaban.domain.model.GoalProgress
+import com.aetherbyte.kaban.domain.model.SavingsGoal
+import com.aetherbyte.kaban.domain.money.MoneyParseResult
+import com.aetherbyte.kaban.domain.money.MoneyParser
+import com.aetherbyte.kaban.feature.savings.components.GoalCard
 
 @Composable
 fun GoalEditorScreen(
@@ -90,6 +95,8 @@ fun GoalEditorScreen(
         onTargetDateChange = viewModel::onTargetDateChange,
         onDescriptionChange = viewModel::onDescriptionChange,
         onColorSelect = viewModel::onColorSelect,
+        onIconColorSelect = viewModel::onIconColorSelect,
+        onSeparateColorsToggle = viewModel::onSeparateColorsToggle,
         onIconSelect = viewModel::onIconSelect,
         onSave = viewModel::onSave
     )
@@ -104,6 +111,8 @@ fun GoalEditorContent(
     onTargetDateChange: (java.time.LocalDate?) -> Unit,
     onDescriptionChange: (String) -> Unit,
     onColorSelect: (Int) -> Unit,
+    onIconColorSelect: (Int) -> Unit,
+    onSeparateColorsToggle: (Boolean) -> Unit,
     onIconSelect: (String) -> Unit,
     onSave: () -> Unit,
     modifier: Modifier = Modifier
@@ -113,6 +122,8 @@ fun GoalEditorContent(
     } else {
         stringResource(R.string.goal_editor_title_add)
     }
+
+    var showDescriptionInput by remember { mutableStateOf(uiState.description.isNotBlank()) }
 
     EditorContainer(
         title = title,
@@ -185,6 +196,48 @@ fun GoalEditorContent(
                     val targetDateError = uiState.issues.firstOrNull { it.field == ValidationField.TARGET_DATE }?.toUiText()
                     val descError = uiState.issues.firstOrNull { it.field == ValidationField.DESCRIPTION }?.toUiText()
 
+                    // Live Savings Goal Preview Card
+                    val parsedAmount = MoneyParser.parse(uiState.targetAmountText, uiState.currency)
+                    val targetMinor = when (parsedAmount) {
+                        is MoneyParseResult.Success -> parsedAmount.amountMinor
+                        is MoneyParseResult.Failure -> 100000L
+                    }
+                    val previewGoal = SavingsGoal(
+                        id = "preview",
+                        name = uiState.name.ifBlank { stringResource(R.string.goal_editor_title_add) },
+                        targetAmountMinor = targetMinor,
+                        targetDate = uiState.targetDate,
+                        description = uiState.description.ifBlank { null },
+                        colorArgb = uiState.colorArgb,
+                        iconColorArgb = if (uiState.isSeparateColors) uiState.iconColorArgb else null,
+                        iconKey = uiState.iconKey,
+                        createdAt = System.currentTimeMillis(),
+                        updatedAt = System.currentTimeMillis()
+                    )
+                    val previewProgress = GoalProgress(
+                        goal = previewGoal,
+                        savedMinor = 0L,
+                        remainingMinor = targetMinor,
+                        fraction = 0.0,
+                        isComplete = false
+                    )
+
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.editor_category_preview),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        GoalCard(
+                            progress = previewProgress,
+                            currency = uiState.currency,
+                            onClick = {}
+                        )
+                    }
+
                     KabanTextField(
                         value = uiState.name,
                         onValueChange = onNameChange,
@@ -256,35 +309,32 @@ fun GoalEditorContent(
                         )
                     }
 
-                    KabanTextField(
-                        value = uiState.description,
-                        onValueChange = onDescriptionChange,
-                        label = stringResource(R.string.goal_editor_description),
-                        error = descError,
-                        maxLength = 200,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    if (!showDescriptionInput && uiState.description.isBlank()) {
+                        KabanTextButton(
+                            text = stringResource(R.string.goal_editor_add_description),
+                            onClick = { showDescriptionInput = true }
+                        )
+                    } else {
+                        KabanTextField(
+                            value = uiState.description,
+                            onValueChange = onDescriptionChange,
+                            label = stringResource(R.string.goal_editor_description),
+                            error = descError,
+                            maxLength = 200,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
 
-                    Text(
-                        text = stringResource(R.string.goal_editor_color),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    ColorPaletteGrid(
+                    AppearancePicker(
                         selectedColorArgb = uiState.colorArgb,
-                        onSelect = onColorSelect,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Text(
-                        text = stringResource(R.string.goal_editor_icon),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    IconGrid(
+                        onColorSelect = onColorSelect,
                         selectedIconKey = uiState.iconKey,
-                        onSelect = onIconSelect,
-                        modifier = Modifier.fillMaxWidth()
+                        onIconSelect = onIconSelect,
+                        iconColorArgb = uiState.iconColorArgb,
+                        onIconColorSelect = onIconColorSelect,
+                        showSeparateColorsToggle = true,
+                        isSeparateColors = uiState.isSeparateColors,
+                        onSeparateColorsToggle = onSeparateColorsToggle
                     )
                 }
             }

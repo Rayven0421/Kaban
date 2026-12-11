@@ -105,6 +105,7 @@ class SavingsRepositoryImpl @Inject constructor(
                 targetDate = input.targetDate,
                 description = input.description?.trim()?.ifEmpty { null },
                 colorArgb = input.colorArgb,
+                iconColorArgb = input.iconColorArgb,
                 iconKey = input.iconKey,
                 isArchived = false,
                 createdAt = now,
@@ -146,6 +147,7 @@ class SavingsRepositoryImpl @Inject constructor(
                 targetDate = input.targetDate,
                 description = input.description?.trim()?.ifEmpty { null },
                 colorArgb = input.colorArgb,
+                iconColorArgb = input.iconColorArgb,
                 iconKey = input.iconKey,
                 updatedAt = now,
                 syncPending = true

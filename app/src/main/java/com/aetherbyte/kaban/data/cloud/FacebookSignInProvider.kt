@@ -46,6 +46,7 @@ class FacebookSignInProvider @Inject constructor(
                     callbackManager,
                     object : FacebookCallback<LoginResult> {
                         override fun onSuccess(result: LoginResult) {
+                            com.facebook.AccessToken.setCurrentAccessToken(result.accessToken)
                             val token = result.accessToken.token
                             if (continuation.isActive) {
                                 continuation.resume(AppResult.Success(token))

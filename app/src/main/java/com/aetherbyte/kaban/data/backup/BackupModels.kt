@@ -63,6 +63,7 @@ data class BackupSavingsGoal(
     val targetDate: String? = null,
     val description: String? = null,
     val colorArgb: Int,
+    val iconColorArgb: Int? = null,
     val iconKey: String,
     val isArchived: Boolean,
     val createdAt: Long,

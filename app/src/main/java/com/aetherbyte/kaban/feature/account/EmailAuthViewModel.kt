@@ -13,6 +13,7 @@ import com.aetherbyte.kaban.core.common.toUiText
 import com.aetherbyte.kaban.domain.model.AuthUser
 import com.aetherbyte.kaban.domain.repository.AuthRepository
 import com.aetherbyte.kaban.domain.repository.PreferencesRepository
+import com.aetherbyte.kaban.domain.repository.SyncRepository
 import com.aetherbyte.kaban.domain.validation.AuthValidator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +28,7 @@ class EmailAuthViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val authRepository: AuthRepository,
     private val preferencesRepository: PreferencesRepository,
+    private val syncRepository: SyncRepository,
     private val authValidator: AuthValidator,
     private val snackbarController: SnackbarController,
 ) : ViewModel() {
@@ -152,6 +154,16 @@ class EmailAuthViewModel @Inject constructor(
                     preferencesRepository.setDisplayName(displayName)
                 }
                 preferencesRepository.setWelcomeSeen()
+                val inspectionRes = syncRepository.inspectAccount()
+                if (inspectionRes is AppResult.Success) {
+                    val inspection = inspectionRes.value
+                    if (inspection.cloudHasData) {
+                        preferencesRepository.setOnboardingCompleted(true)
+                        inspection.cloudCurrency?.let {
+                            preferencesRepository.setCurrency(it)
+                        }
+                    }
+                }
                 _uiState.update { it.copy(isLoading = false, isSuccess = true) }
             }
             is AppResult.Failure -> {
